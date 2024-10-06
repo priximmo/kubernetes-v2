@@ -1,0 +1,23 @@
+# TLS certificate
+
+cat /home/vagrant/.k0s/kubeconfig | yq -r ' .clusters[0].cluster."certificate-authority-data" ' | base64 -d > certificate-authority-data.crt
+
+
+# User client certificate
+
+cat /home/vagrant/.k0s/kubeconfig | yq -r ' .users[0].user."client-certificate-data" ' | base64 -d > client-certificate-data.crt
+cat /home/vagrant/.k0s/kubeconfig | yq -r ' .users[0].user."client-key-data" ' | base64 -d > client-key-data.key
+
+
+# Final curl command
+
+curl -iv -L --cert client-certificate-data.crt --key  client-key-data.key --cacert certificate-authority-data.crt https://127.0.0.1:6443/api/v1/nodes
+
+# Explain a little bit more
+
+ps auxwww | grep kube-apiserver
+
+cat /var/lib/k0s/kubelet-config.yaml
+ls /var/lib/k0s/pki
+
+
