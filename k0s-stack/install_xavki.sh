@@ -64,4 +64,5 @@ echo -e '\033[0;32m
 ██╔╝╚██╗██║░░██║░░╚██╔╝░░██║░╚██╗██║
 ╚═╝░░╚═╝╚═╝░░╚═╝░░░╚═╝░░░╚═╝░░╚═╝╚═╝
 '
+export KUBECONFIG=/home/vagrant/.k0s/kubeconfig
 " >> /home/vagrant/.bashrc
