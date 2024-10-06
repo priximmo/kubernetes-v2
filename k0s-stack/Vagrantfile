@@ -42,7 +42,8 @@ Vagrant.configure(2) do |config|
 
 	# set servers list and their parameters
 	NODES = [
-  	{ :hostname => "k0s1", :ip => "192.168.144.10", :cpus => 4, :mem => 4096, :type => "k0s" }
+  	{ :hostname => "k0s1", :ip => "192.168.144.10", :cpus => 4, :mem => 4096, :type => "k0s" },
+  	{ :hostname => "k0s2", :ip => "192.168.144.11", :cpus => 4, :mem => 4096, :type => "k0s" }
 	]
 
 	# define /etc/hosts for all servers
@@ -72,8 +73,10 @@ Vagrant.configure(2) do |config|
 			cfg.vm.provision :shell, :inline => docker
 
       if node[:type] == "k0s"
+        if k0s == "yes"
           cfg.vm.provision :shell, :path => "install_k0s.sh"
     	end
+      end
 
     end # end config
   end # end nodes
