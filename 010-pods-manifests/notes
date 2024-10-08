@@ -1,0 +1,8 @@
+# quickly generate a pod manifest
+
+kubectl run nginx --image=nginx --dry-run=client -o yaml
+kubectl create deployment nginx --image=nginx --dry-run=client -o yaml
+
+# don't wait the grace period (30s)
+
+kubectl delete pods --all --grace-period=0
