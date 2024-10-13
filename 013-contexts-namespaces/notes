@@ -1,0 +1,47 @@
+
+# get versions
+
+kubectl version
+
+# list configs
+
+kubectl config view
+
+# list and change context
+
+kubectl config get-contexts
+kubectl config current-context
+
+# create context
+
+kubectl config set-context xavki --namespace xavki --user kubernetes-admin --cluster kubernetes
+
+# create cluster
+
+kubectl config set-cluster test --namespace demo --user admin --cluster test1
+
+# create user
+
+kubectl config set-credentials admin
+
+# use a context
+
+kubectl config use-context xavki
+
+# delete a context
+
+kubectl config delete-context xavki    
+
+kubectl get namespace
+kubectl create namespace xavki
+
+
+# sometimes
+
+alias kprod='kubectl config use-context production' 
+
+kubectl get all
+kubectl get pods, replicaset
+kubectl ... -w
+
+kubectl get componentstatuses
