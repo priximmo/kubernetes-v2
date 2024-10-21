@@ -1,0 +1,20 @@
+# simple pod
+
+kubectl run nginx --image=nginx
+
+# delete pods
+
+kubectl delete pods nginx
+
+# specific command
+
+kubectl run nginx --image=nginx --command -- sleep 10s
+kubectl run nginx --image=nginx -- sleep 10s
+
+# override option
+
+kubectl run nginx --image=nginx --overrides='{ "spec": {"restartPolicy": "OnFailure"}}' --command -- sleep 10s
+
+# debug
+
+kubectl run debug -ti --image=debian -- bash
