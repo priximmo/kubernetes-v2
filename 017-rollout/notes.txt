@@ -1,0 +1,18 @@
+# get images
+kubectl get pods -o json | jq ' .items[].spec.containers[].image '
+
+# check rollout status (return code)
+kubectl rollout status deployment nginx
+
+# history
+kubectl rollout history deployment <xxx>
+kubectl rollout history deployment <xxx> --revision=3
+
+# rollout rollback
+kubectl rollout undo deployments <xxx>
+kubectl rollout undo deployments <xxx> --to-revision=2
+
+# pause/resume
+kubectl rollout pause deployments <xxx>
+kubectl rollout resume deployments <xxx>
+
