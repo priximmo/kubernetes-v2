@@ -1,0 +1,2 @@
+sudo iptables -t nat -L PREROUTING | column -t
+sudo iptables -t nat -L KUBE-SERVICES -n  | column -t
