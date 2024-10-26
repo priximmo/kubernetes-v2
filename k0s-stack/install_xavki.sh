@@ -55,6 +55,8 @@ alias kss='kubectl get services -n kube-system'
 alias kuc='kubectl config use-context'
 alias kx='kubectx'
 
+
+
 clear
 echo -e '\033[0;32m
 ██╗░░██╗░█████╗░██╗░░░██╗██╗░░██╗██╗

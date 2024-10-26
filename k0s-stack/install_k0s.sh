@@ -46,6 +46,20 @@ install_kubectl(){
   export KUBECONFIG="/home/vagrant/.k0s/kubeconfig"
 }
 
+install_tooling(){
+  wget https://github.com/jonmosco/kube-ps1/archive/refs/tags/v0.9.0.tar.gz 
+  tar xzvf v0.9.0.tar.gz 
+  cp kube-ps1-0.9.0/kube-ps1.sh /usr/local/bin/
+  chmod +x /usr/local/bin/kube-ps1.sh
+  curl -sL https://github.com/ahmetb/kubectx/releases/download/v0.9.5/kubens -o /usr/local/bin/kubens && sudo chmod +x /usr/local/bin/kubens
+  curl -sL https://github.com/ahmetb/kubectx/releases/download/v0.9.5/kubectx -o /usr/local/bin/kubectx && sudo chmod +x /usr/local/bin/kubectx
+
+  wget https://github.com/derailed/k9s/releases/download/v0.32.5/k9s_linux_amd64.deb && apt install ./k9s_linux_amd64.deb && rm k9s_linux_amd64.deb
+  apt-get install bash-completion
+  echo "source <(kubectl completion bash)" >> ~/.bashrc
+
+}
+
 # Let's Go !! #################################################
 
 install_k0s
@@ -57,3 +71,5 @@ install_kubectl
 wait_ready
 
 kubectl get nodes
+
+install_tooling

@@ -1,2 +1,12 @@
-sudo iptables -t nat -L PREROUTING | column -t
-sudo iptables -t nat -L KUBE-SERVICES -n  | column -t
+
+# docker compose
+
+  curl -fsSL https://get.docker.com -o get-docker.sh 2>&1 >/dev/null
+  sudo sh get-docker.sh 2>&1 >/dev/null
+  sudo usermod -aG docker vagrant
+  sudo service docker start
+  sudo curl -L "https://github.com/docker/compose/releases/download/1.25.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+  sudo chmod 755 /usr/local/bin/docker-compose
+
+
+git clone https://github.com/jpetazzo/container.training.git
