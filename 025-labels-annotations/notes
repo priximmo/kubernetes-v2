@@ -1,0 +1,31 @@
+# deployment
+kubectl create deploy --help
+kubectl create deploy nginx --image nginx
+kubectl expose deploy nginx --port 80 --target-port 80
+kgp --show-labels
+kg svc
+kg all --show-labels
+kubectl scale deploy nginx --replicas 5
+k logs -l app=nginx -f
+kgp -L app
+kgp -l app=nginx
+
+kubectl run POD_NAME --image IMAGE_NAME -l myapp:app
+
+
+# be careful if you apply on deployment/statefulset/daemonset > it's not push on pods
+
+#
+# add on pod template > recreate 
+
+# warning on the selector or not > keep synchronisation
+
+# define : env, version, team, role..
+
+# be careful about the source object (pods vs deployment)
+kubectl label pod nginx3-6d5955df7-6cksp --overwrite env=prod
+
+kubectl label pod nginx3-6d5955df7-6cksp --overwrite env-
+
+
+# annotaitons other functionalities
