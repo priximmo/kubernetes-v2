@@ -1,0 +1,35 @@
+
+# docker compose
+curl -fsSL https://get.docker.com -o get-docker.sh 2>&1 >/dev/null
+sudo sh get-docker.sh 2>&1 >/dev/null
+sudo usermod -aG docker vagrant
+sudo service docker start
+sudo curl -L "https://github.com/docker/compose/releases/download/1.25.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod 755 /usr/local/bin/docker-compose
+
+# git repo
+git clone https://github.com/jpetazzo/container.training.git
+
+# images on the docker registry
+priximmo/rng:latest
+priximmo/hasher:latest
+priximmo/worker:latest
+priximmo/webui:latest
+redis
+
+# create deployment
+
+kubectl create deploy redis --image redis
+kubectl expose deploy redis --port 6379 --target-port 6379
+
+kubectl create deploy rng --image priximmo/rng
+kubectl expose deploy rng --port 80 --target-port 80
+
+kubectl create deploy hasher --image priximmo/hasher
+kubectl expose deploy hasher --port 80 --target-port 80
+
+kubectl create deploy worker --image priximmo/worker
+
+kubectl create deploy webui --image priximmo/webui
+kubectl expose deploy webui --type=NodePort --port 8000 --target-port 80
+
