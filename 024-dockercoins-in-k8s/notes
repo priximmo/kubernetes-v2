@@ -33,3 +33,9 @@ kubectl create deploy worker --image priximmo/worker
 kubectl create deploy webui --image priximmo/webui
 kubectl expose deploy webui --type=NodePort --port 8000 --target-port 80
 
+# with manifests
+
+kubectl create deploy rng --image priximmo/rng --dry-run=client -o yaml
+kubectl create svc clusterip rng --tcp 80:80 --dry-run=client -o yaml
+
+
