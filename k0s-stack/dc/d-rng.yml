@@ -19,7 +19,7 @@ spec:
         name: rng
         volumeMounts:
         - name: rng-config
-          mountPath: /
+          mountPath: /config.yml
           subPath: config.yml
 
       volumes:

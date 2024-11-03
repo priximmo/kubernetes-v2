@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hasher
+data:
+  PORT: "8082"
+  SLEEP_DURATION: "3"
