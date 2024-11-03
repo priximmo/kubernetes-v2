@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: rng
+  name: rng
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rng
+  template:
+    metadata:
+      labels:
+        app: rng
+    spec:
+      containers:
+      - image: priximmo/rng:v1.1.0
+        name: rng
+        volumeMounts:
+        - name: rng-config
+          mountPath: /config.yml
+          subPath: config.yml
+
+      volumes:
+        - name: rng-config
+          configMap:
+            name: rng
+            items:
+              - key: config.yml
+                path: config.yml
+    

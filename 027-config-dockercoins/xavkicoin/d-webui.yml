@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: webui
+  name: webui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webui
+  template:
+    metadata:
+      labels:
+        app: webui
+    spec:
+      containers:
+      - image: priximmo/webui:v1.1.0
+        name: webui
+        volumeMounts:
+        - name: webui-config
+          mountPath: /config.yml
+          subPath: config.yml
+
+      volumes:
+        - name: webui-config
+          configMap:
+            name: webui
+            items:
+              - key: config.yml
+                path: config.yml
+    

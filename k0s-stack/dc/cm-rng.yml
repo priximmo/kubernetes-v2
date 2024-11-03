@@ -5,4 +5,4 @@ metadata:
 data:
   config.yml: |
     port: 8081
-    sleep_duration: 2
+    sleep_duration: "0.2"

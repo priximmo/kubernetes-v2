@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: xhasher
+  name: xhasher
+spec:
+  ports:
+  - name: "8082"
+    port: 8082
+    protocol: TCP
+    targetPort: 8082
+  selector:
+    app: hasher
+  type: ClusterIP

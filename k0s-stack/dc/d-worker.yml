@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: worker
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+      - image: priximmo/worker:v1.1.0
+        name: worker
+        volumeMounts:
+        - name: worker-config
+          mountPath: /config.yml
+          subPath: config.yml
+
+      volumes:
+        - name: worker-config
+          configMap:
+            name: worker
+            items:
+              - key: config.yml
+                path: config.yml
+    
