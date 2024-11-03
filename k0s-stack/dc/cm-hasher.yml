@@ -4,4 +4,4 @@ metadata:
   name: hasher
 data:
   PORT: "8082"
-  SLEEP_DURATION: "3"
+  SLEEP_DURATION: "0.3"

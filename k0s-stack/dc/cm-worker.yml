@@ -9,4 +9,4 @@ data:
     hasher_host: xhasher
     hasher_port: "8082"
     rng_host: xrng
-    sleep_duration: "1"
+    sleep_duration: "0.1"
