@@ -1,0 +1,46 @@
+# Example simple emptydir
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: example-pod
+spec:
+  containers:
+  - name: example-container
+    image: nginx
+    volumeMounts:
+    - mountPath: "/cache"
+      name: temp-storage
+  - name: alpine
+    image: alpine
+    command: [ "/bin/sh", "-c", "--" ,"sleep infinity" ]
+    volumeMounts:
+    - mountPath: "/cache"
+      name: temp-storage
+  volumes:
+  - name: temp-storage
+    emptyDir: {}
+```
+
+
+# Example of emptydir
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: example-pod
+spec:
+  containers:
+  - name: example-container
+    image: nginx
+    volumeMounts:
+    - mountPath: "/cache"
+      name: temp-storage
+  volumes:
+  - name: temp-storage
+    emptyDir:
+      medium: "Memory"
+      sizeLimit: "1Gi"
+```
