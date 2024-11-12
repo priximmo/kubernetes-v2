@@ -1,0 +1,34 @@
+# install nfs server on debian
+
+sudo apt-get install -y nfs-kernel-server
+sudo mkdir -p /srv/data
+echo "/srv/data 192.168.0.0/16(rw,sync,no_root_squash,no_subtree_check)" | sudo tee -a /etc/exports
+sudo systemctl restart nfs-server rpcbind
+sudo exportfs -a
+sudo chmod -R 777 /srv/data
+echo 1 > /srv/data/index.html
+
+# on the client
+
+sudo apt install -y nfs-common
+
+# pod nginx
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: webserver
+spec:
+  containers:
+  - image: nginx
+    name: nginx
+    volumeMounts:
+    - mountPath: /usr/share/nginx/html
+      name: html
+  volumes:
+  - name: html
+    nfs:
+      server: 192.168.144.11
+      path: /srv/data
+```

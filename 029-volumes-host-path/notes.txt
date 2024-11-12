@@ -1,0 +1,79 @@
+# and the pod
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath
+spec:
+  containers:
+    - name: busybox
+      image: busybox
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - mountPath: /usr/share/host-data
+          name: host-volume
+  volumes:
+    - name: host-volume
+      hostPath:
+        path: /data
+        type: DirectoryOrCreate
+EOF
+```
+
+# example postgresql
+
+```
+kubectl apply -f - <<EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:13
+          env:
+            - name: POSTGRES_USER
+              value: "admin"
+            - name: POSTGRES_PASSWORD
+              value: "password"
+            - name: POSTGRES_DB
+              value: "testdb"
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
+      volumes:
+        - name: postgres-data
+          hostPath:
+            path: /data/postgres
+            type: DirectoryOrCreate
+EOF
+```
+
+# expose
+
+```
+kubectl expose deployment postgres --port 5432 --target-port 5432
+```
+
+# connect a client
+
+```
+kubectl run --rm -ti client --image=postgres:13 -- bash
+psql -h postgres -U admin -d testdb
+CREATE TABLE xavki (id int);
+\dt
+```
