@@ -1,0 +1,119 @@
+
+
+# install nfs server on debian
+
+sudo apt-get install -y nfs-kernel-server
+sudo mkdir -p /srv/data
+echo "/srv/data 192.168.0.0/16(rw,sync,no_root_squash,no_subtree_check)" | sudo tee -a /etc/exports
+sudo systemctl restart nfs-server rpcbind
+sudo exportfs -a
+sudo chmod -R 777 /srv/data
+echo 1 > /srv/data/index.html
+
+# on the client
+
+sudo apt install -y nfs-common
+
+
+## create a dedicated storage class
+
+```
+kubectl apply -f - <<EOF
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: nfs-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+EOF
+```
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-nfs
+  labels:
+    type: local
+spec:
+  storageClassName: nfs-storage
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.144.11
+    path: /srv/data
+EOF
+```
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-postgres
+spec:
+  storageClassName: nfs-storage
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+EOF
+```
+
+```
+kubectl apply -f - <<EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          env:
+            - name: POSTGRES_USER
+              value: "admin"
+            - name: POSTGRES_PASSWORD
+              value: "password"
+            - name: POSTGRES_DB
+              value: "testdb"
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: pvc-postgres
+EOF
+```
+
+# expose
+
+```
+kubectl expose deployment postgres --port 5432 --target-port 5432
+```
+
+# connect a client
+
+```
+kubectl run --rm -ti client --image=postgres:13 -- bash
+psql -h postgres -U admin -d testdb
+CREATE TABLE xavki (id int);
+\dt
+```

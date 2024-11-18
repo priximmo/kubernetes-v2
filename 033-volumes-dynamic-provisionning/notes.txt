@@ -1,0 +1,97 @@
+
+# install nfs server on debian
+
+sudo apt-get install -y nfs-kernel-server
+sudo mkdir -p /srv/data
+echo "/srv/data 192.168.0.0/16(rw,sync,no_root_squash,no_subtree_check)" | sudo tee -a /etc/exports
+sudo systemctl restart nfs-server rpcbind
+sudo exportfs -a
+sudo chmod -R 777 /srv/data
+
+# on the client
+sudo apt install -y nfs-common
+
+# clone the repo
+git clone https://github.com/kubernetes-sigs/nfs-subdir-external-provisioner.git nfs-provisionner
+
+# create a dedicated namespace
+kubectl create namespace nfs-system
+
+cd nfs-provisionner/deploy/
+sed -i'' "s/namespace:.*/namespace: nfs-system/g" ./deploy/rbac.yaml
+sed -i'' "s/namespace:.*/namespace: nfs-system/g" ./deploy/deployment.yaml
+
+
+kubectl apply -f rbac.yaml
+kubectl apply -f class.yaml
+
+# edit deployment (change NFS variables)
+vim deployment.yaml
+
+# check
+kubectl get all -n nfs-system
+
+kubectl get svc
+kubectl get pv
+
+# test
+kn default
+kubectl apply -f pvc.yml
+kubectl apply -f deployment.yml
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-postgres
+spec:
+  storageClassName: nfs-client
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+EOF
+```
+
+# postgres deployment
+
+```
+kubectl apply -f - <<EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          env:
+            - name: POSTGRES_USER
+              value: "admin"
+            - name: POSTGRES_PASSWORD
+              value: "password"
+            - name: POSTGRES_DB
+              value: "testdb"
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: pvc-postgres
+EOF
+```
+
