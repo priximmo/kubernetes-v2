@@ -43,6 +43,7 @@ install_kubectl(){
   chown vagrant:vagrant -R /home/vagrant/.k0s
   sudo cat /var/lib/k0s/pki/admin.conf > /home/vagrant/.k0s/kubeconfig
   chown vagrant:vagrant -R /home/vagrant/.k0s
+  chmod 600 -R /home/vagrant/.k0s/kubeconfig
   export KUBECONFIG="/home/vagrant/.k0s/kubeconfig"
 }
 
