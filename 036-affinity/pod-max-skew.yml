@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maxskew-example
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: example
+  template:
+    metadata:
+      labels:
+        app: example
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1 # max number of pods in difference
+          topologyKey: topology.kubernetes.io/zone # which topology
+          whenUnsatisfiable: DoNotSchedule # what if more
+          labelSelector:
+            matchLabels:
+              app: example 
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+

@@ -1,0 +1,57 @@
+
+
+- pods
+
+- podAffinity vs podAntiAffinity : together or not
+
+- rule :
+	requiredDuringSchedulingIgnoredDuringExecution > strict based on key/value > pending if not
+	preferredDuringSchedulingIgnoredDuringExecution	> not strict based on weight
+
+- 1 group pods by labels = labelSelector / matchExpression
+
+- example network latency
+
+- topology spread constraints :
+	LabelSelector : based on pods label (which pods are take)
+
+	TopologyKey : to filter nodes based on labels
+
+	maxSkew : diffence allowed
+
+DoNotSchedule: Prevents scheduling a pod if the constraints cannot be satisfied.
+ScheduleAnyway: Allows scheduling even if the constraints cannot be satisfied, but gives a warning.
+
+
+https://kubernetes.io/docs/reference/labels-annotations-taints/
+
+
+spec:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: security
+              operator: In
+              values:
+              - S2
+          topologyKey: topology.kubernetes.io/zone
+
+
+
+spec:
+  affinity:
+    podAntiAffinity: 
+      preferredDuringSchedulingIgnoredDuringExecution: 
+      - weight: 100  
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: security 
+              operator: In 
+              values:
+              - S2
+          topologyKey: kubernetes.io/hostname 
