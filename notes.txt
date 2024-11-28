@@ -1,4 +1,22 @@
+3 kinds of affinity (pod scheduling)
 
+	- node affinity : based on node label
+
+	- pod affinity : pods with each other
+
+	- pod antiaffinity : separate pods
+
+Usage :
+
+	- resource usage (GPU, disque)
+
+	- performance (network latency)
+
+	- fault tolerance (spread across zones/regions)
+
+
+
+	
 
 - pods
 
@@ -25,20 +43,6 @@ ScheduleAnyway: Allows scheduling even if the constraints cannot be satisfied, b
 
 https://kubernetes.io/docs/reference/labels-annotations-taints/
 
-
-spec:
-  affinity:
-    podAntiAffinity:
-      preferredDuringSchedulingIgnoredDuringExecution:
-      - weight: 100
-        podAffinityTerm:
-          labelSelector:
-            matchExpressions:
-            - key: security
-              operator: In
-              values:
-              - S2
-          topologyKey: topology.kubernetes.io/zone
 
 
 
