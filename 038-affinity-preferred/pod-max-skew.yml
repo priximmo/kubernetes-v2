@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: maxskew-example
+  name: frontend
 spec:
   replicas: 6
   selector:
     matchLabels:
-      app: example
+      app: frontend
   template:
     metadata:
       labels:
-        app: example
+        app: frontend
     spec:
       topologySpreadConstraints:
-        - maxSkew: 1 # max number of pods in difference
-          topologyKey: topology.kubernetes.io/zone # which topology
-          whenUnsatisfiable: DoNotSchedule # what if more
+        - maxSkew: 1
+          topologyKey: zone
+          whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
-              app: example 
+              app: backend
       containers:
         - name: nginx
           image: nginx:latest
