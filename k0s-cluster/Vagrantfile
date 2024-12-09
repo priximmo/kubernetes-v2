@@ -71,7 +71,7 @@ Vagrant.configure(2) do |config|
       if k0s == "yes"
         if node[:type] != "ext"
           cfg.vm.provision :shell, :path => "install_k0s.sh" , :args => [node[:type]]
-    	  end        
+    	  end 
       end
       if node[:type] == "ext"
         cfg.vm.provision :shell, :inline => rmToken
