@@ -1,0 +1,103 @@
+# install nfs server on debian
+
+sudo apt-get install -y nfs-kernel-server
+sudo mkdir -p /srv/data
+echo "/srv/data 192.168.0.0/16(rw,sync,no_root_squash,no_subtree_check)" | sudo tee -a /etc/exports
+sudo systemctl restart nfs-server rpcbind
+sudo exportfs -a
+sudo chmod -R 777 /srv/data
+
+# on the client
+sudo apt install -y nfs-common
+
+# clone the repo
+git clone https://github.com/kubernetes-sigs/nfs-subdir-external-provisioner.git nfs-provisionner
+
+# create a dedicated namespace
+kubectl create namespace nfs-system
+
+cd nfs-provisionner/deploy/
+sed -i'' "s/namespace:.*/namespace: nfs-system/g" ./deploy/rbac.yaml
+sed -i'' "s/namespace:.*/namespace: nfs-system/g" ./deploy/deployment.yaml
+
+
+kubectl apply -f rbac.yaml
+kubectl apply -f class.yaml
+
+# edit deployment (change NFS variables)
+vim deployment.yaml
+
+# check
+kubectl get all -n nfs-system
+
+
+# headless service
+
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+spec:
+  clusterIP: None # Headless service
+  ports:
+    - port: 80
+  selector:
+    app: nginx
+EOF
+
+# statefulset
+
+kubectl apply -f - <<EOF
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nginx
+spec:
+  serviceName: "nginx" 
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: init-hostname
+          image: busybox
+          command: ['sh', '-c']
+          args:
+            - 'printenv POD_NAME > /usr/share/nginx/html/index.html;
+               sleep infinity'
+          volumeMounts:
+            - name: nginx-html
+              mountPath: /usr/share/nginx/html
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-html
+              mountPath: /usr/share/nginx/html
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+  volumeClaimTemplates:
+    - metadata:
+        name: nginx-html
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: "nfs-client"
+        resources:
+          requests:
+            storage: 1Gi
+EOF
