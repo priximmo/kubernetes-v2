@@ -1,0 +1,1 @@
+JOIN_COMMAND="kubeadm join 192.168.26.15:6443 --token slytjv.iknvztw18gn3dthm --discovery-token-ca-cert-hash sha256:3c7ee184f1b2aa37a1f8635154bdac4af6cc200353b5e6337a1eb8b7d05702e8  --certificate-key=e0fa2d4e09aa1f25b0953835fb7db0cd9ecf4793ff3a413cafe8cff47a9f38cb"
