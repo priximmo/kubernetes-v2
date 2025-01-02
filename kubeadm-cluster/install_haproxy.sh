@@ -40,13 +40,13 @@ listen stats
   stats auth xavki:password
 
 listen kubernetes-apiserver-https
-  bind *:6443
+  bind *:6666
   mode tcp
   option log-health-checks
   timeout client 10m
   timeout server 10m
   balance roundrobin'> /etc/haproxy/haproxy.cfg
 
-awk '$2 ~ "kubm" {print "  server "$2" "$2":6443 check"}' /etc/hosts >> /etc/haproxy/haproxy.cfg
+awk '$2 ~ "kubm" && $1 ~ "^192" {print "  server "$2" "$2":6443 check"}' /etc/hosts >> /etc/haproxy/haproxy.cfg
 
 systemctl reload haproxy

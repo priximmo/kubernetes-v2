@@ -5,7 +5,7 @@ IP=$(hostname -I | cut -d " " -f2)
 
 IP_SANS=$(awk '$2 ~ "kubm" {print $1}' /etc/hosts | tr "\n" ",")
 
-kubeadm init --apiserver-advertise-address=$IP --apiserver-cert-extra-sans=${IP_SANS}127.0.0.1 --node-name=$HOSTNAME --pod-network-cidr=10.200.0.0/16  --service-cidr=10.201.0.0/16  --control-plane-endpoint=192.168.26.15
+kubeadm init --apiserver-advertise-address=$IP --apiserver-cert-extra-sans=${IP_SANS}127.0.0.1 --node-name=$HOSTNAME --pod-network-cidr=10.200.0.0/16  --service-cidr=10.201.0.0/16  --control-plane-endpoint=192.168.26.20:6666
 
 CERT_KUBEADM=$(kubeadm init phase upload-certs --upload-certs | tail -1)
 JOIN_COMMAND=$(kubeadm token create --print-join-command)
