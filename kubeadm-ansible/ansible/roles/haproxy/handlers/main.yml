@@ -1,0 +1,7 @@
+---
+# handlers file for ansible/roles/haproxy
+
+- name: reload_haproxy
+  service:
+    name: haproxy
+    state: reloaded

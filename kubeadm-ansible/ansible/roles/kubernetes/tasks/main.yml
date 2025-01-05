@@ -1,0 +1,13 @@
+---
+# tasks file for ansible/roles/kubernetes
+
+- name: pre-requisites
+  include_tasks: pre-requisites.yml
+
+- name: init cluster
+  include_tasks: init.yml
+  when: kubeadm_init_master == ansible_hostname
+
+- name: Join server
+  include_tasks: join.yml
+  when: kubeadm_init_master != ansible_hostname
