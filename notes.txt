@@ -1,61 +1,9 @@
-3 kinds of affinity (pod scheduling)
+kubeadm init --skip-phases=addon/kube-proxy
 
-	- node affinity : based on node label
+KUBECONFIG=/etc/kubernetes/admin.conf kubectl apply -f https://raw.githubusercontent.com/cloudnativelabs/kube-router/master/daemonset/kubeadm-kuberouter-all-features.yaml
 
-	- pod affinity : pods with each other
+KUBECONFIG=/etc/kubernetes/admin.conf kubectl -n kube-system delete ds kube-proxy
 
-	- pod antiaffinity : separate pods
+https://github.com/cloudnativelabs/kube-router/blob/master/docs/kubeadm.md
 
-Usage :
-
-	- resource usage (GPU, disque)
-
-	- performance (network latency)
-
-	- fault tolerance (spread across zones/regions)
-
-
-
-	
-
-- pods
-
-- podAffinity vs podAntiAffinity : together or not
-
-- rule :
-	requiredDuringSchedulingIgnoredDuringExecution > strict based on key/value > pending if not
-	preferredDuringSchedulingIgnoredDuringExecution	> not strict based on weight
-
-- 1 group pods by labels = labelSelector / matchExpression
-
-- example network latency
-
-- topology spread constraints :
-	LabelSelector : based on pods label (which pods are take)
-
-	TopologyKey : to filter nodes based on labels
-
-	maxSkew : diffence allowed
-
-DoNotSchedule: Prevents scheduling a pod if the constraints cannot be satisfied.
-ScheduleAnyway: Allows scheduling even if the constraints cannot be satisfied, but gives a warning.
-
-
-https://kubernetes.io/docs/reference/labels-annotations-taints/
-
-
-
-
-spec:
-  affinity:
-    podAntiAffinity: 
-      preferredDuringSchedulingIgnoredDuringExecution: 
-      - weight: 100  
-        podAffinityTerm:
-          labelSelector:
-            matchExpressions:
-            - key: security 
-              operator: In 
-              values:
-              - S2
-          topologyKey: kubernetes.io/hostname 
+https://github.com/cloudnativelabs/kube-router/blob/master/docs/kubeadm.md

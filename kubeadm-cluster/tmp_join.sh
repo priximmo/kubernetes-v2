@@ -1,0 +1,1 @@
+JOIN_COMMAND="kubeadm join 192.168.26.20:6666 --token nhotco.vq2n3te7hkf1qx01 --discovery-token-ca-cert-hash sha256:dd122142880220c22a4959e33b4d236aac337494a2d70ec9a5c8deb3b9d97415  --certificate-key=618f929e41251d2b56194f2c003eafbcb5e864b22940d46ca6c81b5b58bd42dd"
