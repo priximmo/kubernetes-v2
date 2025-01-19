@@ -21,6 +21,7 @@ chown $(id -u):$(id -g) $HOME/.kube/config
 cp -i /etc/kubernetes/admin.conf /home/vagrant/.kube/config
 chown vagrant:vagrant -R /home/vagrant/.kube
 chmod 700 -R /home/vagrant/.kube
-kubectl -n kube-system delete ds kube-proxy
+kubectl apply -f https://raw.githubusercontent.com/cloudnativelabs/kube-router/master/daemonset/kubeadm-kuberouter.yaml
+#kubectl -n kube-system delete ds kube-proxy
 sleep 20s
-kubectl apply -f https://raw.githubusercontent.com/cloudnativelabs/kube-router/master/daemonset/kubeadm-kuberouter-all-features.yaml
+#kubectl apply -f https://raw.githubusercontent.com/cloudnativelabs/kube-router/master/daemonset/kubeadm-kuberouter-all-features.yaml

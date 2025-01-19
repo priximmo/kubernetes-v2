@@ -1,0 +1,13 @@
+kubectl exec -n kube-system -it kube-router-9hf7v -- sh
+
+# global information
+gobgp global
+
+# bgp sessions
+gobgp neighbor
+
+# routing
+gobgp global rib
+
+# details
+gobgp neighbor 192.168.26.10
