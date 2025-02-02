@@ -1,0 +1,47 @@
+
+# demo
+
+kubectl create deploy web --image=nginx --replicas=2
+kubectl expose deploy web --port 80
+
+# iptables
+
+sudo iptables -t nat -L PREROUTING
+sudo iptables -t nat -L KUBE-SERVICES
+kubectl get svc
+sudo iptables -t nat -L KUBE-SVC-LOLE4ISW44XBNF3G
+sudo iptables -t nat -L KUBE-SEP-YZ64X2MUGNHISNWR
+
+# remove iptables > ipvs
+
+kubectl -n kube-system delete ds kube-proxy
+kubectl apply -f https://raw.githubusercontent.com/cloudnativelabs/kube-router/master/daemonset/kubeadm-kuberouter-all-features.yaml
+
+sudo ipvsadm
+
+# demo
+
+kubectl create deploy color --image=jpetazzo/color --replicas=5
+kubectl expose deploy color --port 80
+
+curl test
+
+# new service based on source hash
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: lc-svc
+  annotations:
+    kube-router.io/service.scheduler: "sh"  # Least Connection mode
+spec:
+  selector:
+    app: color
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP
+
+
+sudo ipvsadm

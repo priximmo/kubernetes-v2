@@ -7,3 +7,8 @@ KUBECONFIG=/etc/kubernetes/admin.conf kubectl -n kube-system delete ds kube-prox
 https://github.com/cloudnativelabs/kube-router/blob/master/docs/kubeadm.md
 
 https://github.com/cloudnativelabs/kube-router/blob/master/docs/kubeadm.md
+
+ipvsadm
+
+kubectl create deploy web --image=nginx --replicas=2
+kubectl expose deploy web --port 80
