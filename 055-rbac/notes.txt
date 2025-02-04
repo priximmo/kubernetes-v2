@@ -1,0 +1,23 @@
+
+## Defaut token for each namespace
+
+kubectl -n kube-system get pods kube-apiserver-kubm1 -o jsonpath='{.spec.containers[].command.}' | jq
+kubectl -n kube-system get secret
+
+kubectl get serviceaccount default -o yaml
+kubectl get clusterroles system:discovery -o yaml
+kubectl get clusterrolebinding | grep system:discovery
+
+kubectl create deploy test --image debian -- sleep infinity
+kubectl exec -ti test-68484d68cc-fxc9g -- /bin/bash
+curl https://kubernetes/api/v1/ --insecure
+
+TOKEN=$(cat /run/secrets/kubernetes.io/serviceaccount/token)
+curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/ --insecure
+curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/services --insecure
+curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/pods --insecure
+
+# Bootstrap token = auth for auth between new node and apiServer
+
+kubectl -n kube-system get pods kube-apiserver-kubm1 -o jsonpath='{.spec.containers[].command.}' | jq
+kubectl -n kube-system get secret
