@@ -1,0 +1,74 @@
+
+# Create a service account
+
+```
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+ name: xavki
+```
+
+# Role
+
+```
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: cr-dev
+rules:
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""] 
+  resources: ["pods"]
+  verbs: ["describe", "get", "list"]
+```
+
+# Role binding
+
+```
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: crb-dev
+subjects:
+- kind: ServiceAccount
+  name: xavki
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: dev
+  apiGroup: rbac.authorization.k8s.io
+```
+
+# Pod example
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-default
+  namespace: default
+spec:
+  serviceAccountName: xavki
+  containers:
+  - image: alpine:3.9
+    name: alpine
+    command:
+    - sleep
+    - "10000"
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: xavki-token-g2gqt
+  volumes:
+  - name: xavki-token-g2gqt
+    secret:
+      secretName: xavki-token-g2gqt
+```
+
+# CLI
+kubectl create ns rbac
+kubectl -n rbac create sa privesc
+kubectl -n rbac create role dev-team --verb=list,watch,get --resource=role,pod
+kubectl -n rbac create rolebinding dev-team --role=dev-team --serviceaccount=rbac:privesc
+kubectl auth can-i update role -n rbac --as=system:serviceaccount:rbac:privesc 
