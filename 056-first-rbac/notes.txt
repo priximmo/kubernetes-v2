@@ -11,10 +11,10 @@ metadata:
 # Role
 
 ```
-kind: ClusterRole
+kind: Role
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: cr-dev
+  name: dev-role
 rules:
 - apiGroups: [""]
   resources: ["configmaps"]
@@ -27,17 +27,17 @@ rules:
 # Role binding
 
 ```
-kind: ClusterRoleBinding
+kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: crb-dev
+  name: dev-crb
 subjects:
 - kind: ServiceAccount
   name: xavki
   namespace: default
 roleRef:
-  kind: ClusterRole
-  name: dev
+  kind: Role
+  name: dev-role
   apiGroup: rbac.authorization.k8s.io
 ```
 
@@ -52,21 +52,72 @@ metadata:
 spec:
   serviceAccountName: xavki
   containers:
-  - image: alpine:3.9
-    name: alpine
+  - image: debian:latest
+    name: debian
     command:
     - sleep
-    - "10000"
-    volumeMounts:
-    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
-      name: xavki-token-g2gqt
-  volumes:
-  - name: xavki-token-g2gqt
-    secret:
-      secretName: xavki-token-g2gqt
+    - infinity
 ```
 
-# CLI
+```
+TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/namespaces/default/pods --insecure
+```
+
+# check
+
+kubectl auth can-i --namespace default --as=system:serviceaccount:default:xavki --list=true
+kubectl auth can-i --namespace default --as=system:serviceaccount:default:xavki get pods
+
+## A pod creator of pods
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-default
+  namespace: default
+spec:
+  serviceAccountName: xavki
+  containers:
+  - image: bitnami/kubectl:latest
+    name: creator
+    command:
+    - kubectl
+    - run
+    - toto
+    - --image=debian
+    - --
+    - sleep
+    - inifinity
+```
+
+or a creation loop
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-default
+  namespace: default
+spec:
+  serviceAccountName: xavki
+  containers:
+  - image: bitnami/kubectl:latest
+    name: creator
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        count=1
+        while true; do
+          kubectl run toto$count --image=debian -- sleep infinity
+          count=$((count + 1))
+          sleep 5
+        done
+```
+
+
+# CLI - don't forget to use dry-run
 kubectl create ns rbac
 kubectl -n rbac create sa privesc
 kubectl -n rbac create role dev-team --verb=list,watch,get --resource=role,pod
