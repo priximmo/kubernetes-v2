@@ -33,7 +33,7 @@ kind: Service
 metadata:
   name: lc-svc
   annotations:
-    kube-router.io/service.scheduler: "sh"  # Least Connection mode
+    kube-router.io/service.scheduler: "sh"  # source hashing
 spec:
   selector:
     app: color
