@@ -1,0 +1,34 @@
+
+# Create a service account
+
+kubectl -n default create sa xavki
+kubectl -n default create role dev-team --verb=list,watch,get --resource=pods
+kubectl -n default create rolebinding dev-team --role=dev-team --serviceaccount=rbac:xavki
+kubectl auth can-i update role -n default --as=system:serviceaccount:rbac:xavki --list=true
+kubectl auth can-i update role -n default --as=system:serviceaccount:rbac:xavki get pods
+
+# create token
+
+kubectl get sa
+kubectl create token xavki
+
+```
+apiVersion: v1
+kind: Secret
+metadata:
+  name: xavki-token
+  namespace: default
+  annotations:
+    kubernetes.io/service-account.name: xavki
+type: kubernetes.io/service-account-token
+```
+
+kubectl get secret xavki-token -o jsonpath='{.data.token}' | base64 -d
+
+
+# quick and dirty - just edit
+cp $KUBECONFIG xavki-kubeconfig
+
+# check
+
+KUBECONFIG=xavki-kubeconfig kubectl get pods

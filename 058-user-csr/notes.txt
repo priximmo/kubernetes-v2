@@ -1,0 +1,50 @@
+
+# create a private key
+
+openssl genrsa -out user.key 2048
+
+
+# create a CSR for this key with the user name
+
+openssl req -new -key user.key -out user.csr -subj "/CN=xavki"
+
+
+# then insert the CSR inside your cluster
+
+cat user.csr | base64 | tr -d '\n'
+
+```
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: user-csr
+spec:
+  request: 
+  signerName: kubernetes.io/kube-apiserver-client
+  usages:
+  - digital signature
+  - key encipherment
+  - client auth
+```
+
+# then check the csr & approve
+
+kubectl get csr
+kubectl certificate approve user-csr
+kubectl get csr user-csr -o jsonpath='{.status.certificate}'| base64 -d > user.crt
+
+# edit a kubeconfig
+
+cp /home/vagrant/.k0s/kubeconfig xavki-kubeconfig
+
+cat user.key | base64 | tr -d '\n'
+cat user.crt | base64 | tr -d '\n'
+
+# check & add role to the user
+
+kubectl get pods
+
+kubectl create clusterrole dev-team --verb=list,watch,get --resource=pods
+kubectl create clusterrolebinding dev-team --clusterrole=dev-team --user=xavki2
+
+kubectl get pods
