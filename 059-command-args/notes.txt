@@ -1,0 +1,6 @@
+
+# Just before the run can set a command
+
+kubectl run pod --image=nginx --restart Never --command -- echo "hello world"
+
+
