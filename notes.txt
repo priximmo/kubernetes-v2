@@ -32,3 +32,22 @@ https://itnext.io/seccomp-in-kubernetes-part-2-crafting-custom-seccomp-profiles-
 # quotas
 
 https://blog.devgenius.io/ultimate-kubernetes-resource-planning-guide-449a4fddd1d6
+
+https://stackoverflow.com/questions/52422300/how-to-schedule-pods-restart
+https://faun.pub/easy-way-to-schedule-pod-restart-in-kubernetes-4d6ca2d9e958
+
+
+    spec:
+      containers:
+      - name: periodic-restart
+        image: nginx:latest
+        livenessProbe:
+          exec:
+            command:
+              - "bash"
+              - "-c"
+              - "exit 1"
+          failureThreshold: 1
+          initialDelaySeconds: 20
+          periodSeconds: 30
+
