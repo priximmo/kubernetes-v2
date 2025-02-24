@@ -1,0 +1,280 @@
+
+# nginx test deployment
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    metadata:
+      labels:
+        app: demo
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            echo "Wait 30 secondes..."
+            sleep 30
+            nginx -g 'daemon off;'
+        ports:
+          - containerPort: 80
+
+# test pod startup
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  restartPolicy: Never
+  containers:
+  - name: nginx
+    image: nginx:latest
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        echo "Wait 60 secondes..."
+        sleep 60
+        nginx -g 'daemon off;'
+    ports:
+      - containerPort: 80
+    startupProbe:
+      exec:
+        command:
+          - /bin/sh
+          - -c
+          - curl -f http://127.0.0.1:80/ || exit 1
+      initialDelaySeconds: 30
+      failureThreshold: 3
+      periodSeconds: 5
+
+# test liveness
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  #restartPolicy: Never
+  containers:
+  - name: nginx
+    image: nginx:latest
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        echo "1- Wait 30 secondes..."
+        sleep 20
+        touch /tmp/start
+        echo "2- Wait 20 secondes..."
+        sleep 20
+        nginx -g 'daemon off;'
+    ports:
+      - containerPort: 80
+    startupProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 30
+      failureThreshold: 3
+      successThreshold: 1
+      periodSeconds: 5
+    livenessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - curl -f http://127.0.0.1:80/ || exit 1
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+
+# restart forever
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  #restartPolicy: Never
+  containers:
+  - name: nginx
+    image: nginx:latest
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        echo "1- Wait 30 secondes..."
+        sleep 20
+        touch /tmp/start
+        echo "2- Wait 20 secondes..."
+        sleep 60
+        nginx -g 'daemon off;'
+    ports:
+      - containerPort: 80
+    startupProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 30
+      failureThreshold: 3
+      successThreshold: 1
+      periodSeconds: 5
+    livenessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - curl -f http://127.0.0.1:80/ || exit 1
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+
+# bad readiness
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  #restartPolicy: Never
+  containers:
+  - name: nginx
+    image: nginx:latest
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        echo "1- Wait 30 secondes..."
+        sleep 20
+        touch /tmp/start
+        echo "2- Wait 20 secondes..."
+        sleep 60
+        echo "3- Wait 600 secondes..."
+        sleep 600
+        nginx -g 'daemon off;'
+    ports:
+      - containerPort: 80
+    startupProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 30
+      failureThreshold: 3
+      successThreshold: 1
+      periodSeconds: 5
+    livenessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+    readinessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+            #- curl -f http://127.0.0.1:80/ || exit 1
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+
+kubectl expose pod demo --port 8080 --target-port 80
+kubectl label pod demo app=demo
+
+# good settings
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  #restartPolicy: Never
+  containers:
+  - name: nginx
+    image: nginx:latest
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        echo "1- Wait 30 secondes..."
+        sleep 20
+        touch /tmp/start
+        echo "2- Wait 20 secondes..."
+        sleep 10
+        echo "3- Wait 600 secondes..."
+        sleep 10
+        nginx -g 'daemon off;'
+    ports:
+      - containerPort: 80
+    startupProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 30
+      failureThreshold: 3
+      successThreshold: 1
+      periodSeconds: 5
+    livenessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - cat /tmp/start
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+    readinessProbe:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - curl -f http://127.0.0.1:80/ || exit 1
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      successThreshold: 1
+      failureThreshold: 5
+
+kubectl expose pod demo --port 8080 --target-port 80
+kubectl label pod demo app=demo
+
+# scheduled restart
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: periodic-restart
+    image: nginx:latest
+    livenessProbe:
+      exec:
+        command:
+          - "bash"
+          - "-c"
+          - "exit 1"
+      failureThreshold: 1
+      initialDelaySeconds: 20
+      periodSeconds: 10
