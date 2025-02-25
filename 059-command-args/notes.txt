@@ -3,4 +3,218 @@
 
 kubectl run pod --image=nginx --restart Never --command -- echo "hello world"
 
+# most simple
 
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: alpine:latest
+    command: ["echo", "Hello", "world"]
+  restartPolicy: Never
+EOF
+```
+
+## separator
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: alpine:latest
+    command: ["echo"]
+    args: ["Hello", "world"]
+  restartPolicy: Never
+EOF
+```
+
+# or
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: alpine:latest
+    command: 
+      - echo
+    args: 
+      - Hello
+      - world
+  restartPolicy: Never
+EOF
+```
+
+# also
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: alpine:latest
+    args:
+      - echo
+      - Hello
+      - world
+  restartPolicy: Never
+EOF
+```
+
+# env variable
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: nginx:latest
+    args:
+      - echo
+      - Hello
+      - $(myvar)
+    env:
+      - name: myvar
+        value: xavki
+  restartPolicy: Never
+EOF
+```
+
+# multiple lines
+
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: alpine:latest
+    args:
+      - ls
+      - -larth
+      - $(myvar)
+    env:
+      - name: myvar
+        value: xavki
+  restartPolicy: Never
+EOF
+```
+
+# add condition > error
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: debian:latest
+    command: ["if", "test","-d","$(myvar)",";","then","echo","file","exists",";","fi"]
+    env:
+      - name: myvar
+        value: xavki
+  restartPolicy: Never
+EOF
+```
+
+# add condition > hard solution
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: debian:latest
+    command: ["/bin/sh","-c","if test -d $(myvar); then echo 'file exists'; fi"]
+    env:
+      - name: myvar
+        value: xavki
+  restartPolicy: Never
+EOF
+```
+
+# most simple the yaml block
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: debian:latest
+    command: ["/bin/sh","-c"]
+    args: 
+    - >
+      if test -d $(myvar); then 
+        echo 'file exists';
+      else
+        echo 'file not exist';
+      fi
+    env:
+      - name: myvar
+        value: xavki
+  restartPolicy: Never
+EOF
+```
+
+or
+
+```
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: c1
+    image: debian:latest
+    command: ["/bin/sh","-c"]
+    args: 
+    - >
+      while true; do
+        echo "Still running at $(date)";
+        sleep $(DURATION);
+      done
+    env:
+      - name: DURATION
+        value: "1"
+  restartPolicy: Never
+EOF
+```

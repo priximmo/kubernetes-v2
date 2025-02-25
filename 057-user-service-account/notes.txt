@@ -3,9 +3,9 @@
 
 kubectl -n default create sa xavki
 kubectl -n default create role dev-team --verb=list,watch,get --resource=pods
-kubectl -n default create rolebinding dev-team --role=dev-team --serviceaccount=rbac:xavki
-kubectl auth can-i update role -n default --as=system:serviceaccount:rbac:xavki --list=true
-kubectl auth can-i update role -n default --as=system:serviceaccount:rbac:xavki get pods
+kubectl -n default create rolebinding dev-team --role=dev-team --serviceaccount=default:xavki
+kubectl auth can-i update role -n default --as=system:serviceaccount:default:xavki --list=true
+kubectl auth can-i update role -n default --as=system:serviceaccount:default:xavki get pods
 
 # create token
 
