@@ -37,17 +37,24 @@ https://stackoverflow.com/questions/52422300/how-to-schedule-pods-restart
 https://faun.pub/easy-way-to-schedule-pod-restart-in-kubernetes-4d6ca2d9e958
 
 
-    spec:
-      containers:
-      - name: periodic-restart
-        image: nginx:latest
-        livenessProbe:
-          exec:
-            command:
-              - "bash"
-              - "-c"
-              - "exit 1"
-          failureThreshold: 1
-          initialDelaySeconds: 20
-          periodSeconds: 30
+https://github.com/kubernetes-sigs/metrics-server/blob/master/FAQ.md
 
+
+
+
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+
+eviction-soft:
+  memory.available: "500Mi"
+eviction-soft-grace-period:
+  memory.available: "1m"
+
+eviction-hard:
+  memory.available: "100Mi"
+
+kubectl get pod <pod-name> -o jsonpath='{.status.qosClass}'
