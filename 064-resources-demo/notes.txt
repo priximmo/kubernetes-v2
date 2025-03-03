@@ -1,0 +1,64 @@
+
+
+
+# Challenge your cpu
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+spec:
+  containers:
+  - name: busybox
+    image: busybox
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "64Mi"
+      limits:
+        cpu: "2"
+        memory: "2Gi"
+    command: ["sh", "-c", "while true; do dd if=/dev/zero of=/dev/null & done"]
+
+# A little bit more about cgroups
+
+ps auxwww
+cat /proc/17983/limits
+cat /sys/fs/cgroup/kubepods/burstable/pod594754bf-1cdf-4de8-82bd-16e81d62e0be/cpu.max
+
+quota / period (microsconds)
+
+cat /sys/fs/cgroup/kubepods/burstable/pod594754bf-1cdf-4de8-82bd-16e81d62e0be/memory.max
+cat /sys/fs/cgroup/kubepods/burstable/pod594754bf-1cdf-4de8-82bd-16e81d62e0be/memory.current
+cat /sys/fs/cgroup/kubepods/burstable/pod594754bf-1cdf-4de8-82bd-16e81d62e0be/cpu.stat
+
+# Usage per cgroup
+sudo apt install bpftrace
+sudo bpftrace -e 'tracepoint:sched:sched_stat_runtime { printf("comm: %s, runtime: %d\n", args->comm, args->runtime); }' | grep kube-apiserver
+
+# Priority classes
+
+kubectl get priorityclass
+kubectl get pods --all-namespaces -o=custom-columns=NAME:.metadata.name,PRIORITY_CLASS:.spec.priorityClassName
+
+
+# priority class
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: higher
+value: 100000
+globalDefault: false
+description: "Higher priority"
+
+# pod with PC
+apiVersion: v1
+kind: Pod
+metadata:
+  name: high-priority-pod
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: busybox
+    image: busybox
+    command: ["sh", "-c", "sleep 3600"]
