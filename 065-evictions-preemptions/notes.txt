@@ -1,0 +1,102 @@
+
+# RuntimeClass (container runtime) && overhead
+
+vim /run/k0s/containerd-cri.toml
+
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc
+handler: runc
+overhead:
+  podFixed:
+    memory: "120Mi"
+    cpu: "250m"
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod
+spec:
+  runtimeClassName: runc
+  containers:
+  - name: busybox-ctr
+    image: busybox:1.28
+    stdin: true
+    tty: true
+    resources:
+      limits:
+        cpu: 500m
+        memory: 100Mi
+  - name: nginx-ctr
+    image: nginx
+    resources:
+      limits:
+        cpu: 1500m
+        memory: 100Mi
+
+
+# Kubelet
+
+```
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+evictionHard:
+  memory.available: "200Mi"
+  nodefs.available: "15%"
+  nodefs.inodesFree: "8%"
+  imagefs.available: "10%"
+evictionSoft:
+  memory.available: "800Mi"
+  nodefs.available: "20%"
+  nodefs.inodesFree: "10%"
+  imagefs.available: "20%"
+evictionSoftGracePeriod:
+  memory.available: "2m30s"
+  nodefs.available: "2m30s"
+  nodefs.inodesFree: "2m30s"
+  imagefs.available: "2m30s"
+evictionMaxPodGracePeriod: 500
+evictionPressureTransitionPeriod: "3m0s"
+```
+
+kubeadm init --config kubeadm-config.yaml
+
+vim /etc/kubernetes/kubelet-config.yaml
+
+```
+eventRecordQPS: 5
+shutdownGracePeriod: 60s
+shutdownGracePeriodCriticalPods: 20s
+...
+evictionHard:
+    memory.available:  "100Mi"
+    nodefs.available:  "3%"
+    nodefs.inodesFree: "5%"
+    imagefs.available: "5%"
+```
+
+# API-initiated eviction
+
+POST /api/v1/namespaces/{namespace}/pods/{name}/eviction
+
+# priority class
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: higher
+value: 100000
+globalDefault: false
+description: "Higher priority"
+
+# pod with PC
+apiVersion: v1
+kind: Pod
+metadata:
+  name: high-priority-pod
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: busybox
+    image: busybox
+    command: ["sh", "-c", "sleep 3600"]

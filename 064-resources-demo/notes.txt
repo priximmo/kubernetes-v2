@@ -41,24 +41,3 @@ sudo bpftrace -e 'tracepoint:sched:sched_stat_runtime { printf("comm: %s, runtim
 kubectl get priorityclass
 kubectl get pods --all-namespaces -o=custom-columns=NAME:.metadata.name,PRIORITY_CLASS:.spec.priorityClassName
 
-
-# priority class
-apiVersion: scheduling.k8s.io/v1
-kind: PriorityClass
-metadata:
-  name: higher
-value: 100000
-globalDefault: false
-description: "Higher priority"
-
-# pod with PC
-apiVersion: v1
-kind: Pod
-metadata:
-  name: high-priority-pod
-spec:
-  priorityClassName: high-priority
-  containers:
-  - name: busybox
-    image: busybox
-    command: ["sh", "-c", "sleep 3600"]
