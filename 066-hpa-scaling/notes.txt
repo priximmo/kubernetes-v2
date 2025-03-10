@@ -1,0 +1,88 @@
+# Example
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+ name: demo
+spec:
+ selector:
+   matchLabels:
+     app: demo
+ replicas: 1
+ template:
+   metadata:
+     labels:
+       app: demo
+   spec:
+     containers:
+     - name: demo
+       image: k8s.gcr.io/hpa-example
+       ports:
+       - containerPort: 80
+       resources:
+         limits:
+           cpu: 600m
+         requests:
+           cpu: 300m
+
+apiVersion: v1
+kind: Service
+metadata:
+ name: demo
+ labels:
+   app: demo
+spec:
+ ports:
+ - port: 80
+ selector:
+   app: demo
+
+kubectl autoscale deployment demo --cpu-percent=50 --min=1 --max=5
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: demo
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 10
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 5
+
+
+watch "kubectl get pods,hpa;kubectl top pods"
+
+SVC_IP=
+while true; do curl $SVC_IP;sleep 0.01; done
+
+
+
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 30
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 60
