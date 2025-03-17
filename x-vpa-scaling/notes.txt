@@ -1,0 +1,15 @@
+# Installation
+
+git clone https://github.com/kubernetes/autoscaler.git
+
+openssl genrsa -out server-key.pem 2048
+openssl req -new -key serverKey.pem -subj "/CN=vpa-webhook.kube-system.svc" -out server.csr
+openssl x509 -req -in server.csr -signkey serverKey.pem -out serverCert.pem -days 365
+
+kubectl create secret generic vpa-tls-certs   --from-file=serverCert.pem   --from-file=serverKey.pem   -n kube-system
+
+kubectl apply -k .
+
+kubectl get events -n sample-app -w | grep EvictedByVPA
+
+

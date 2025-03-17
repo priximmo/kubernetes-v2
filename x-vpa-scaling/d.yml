@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-workload
+spec:
+  replicas: 2 # a minimum of 2 replicas is required for VPA by default
+  selector:
+    matchLabels:
+      app: test-workload
+  template:
+    metadata:
+      labels:
+        app: test-workload
+    spec:
+      containers:
+      - args:
+        - -c
+        - while true; do timeout 60s yes >/dev/null; sleep 10s; done
+        command:
+        - /bin/sh
+        image: registry.k8s.io/ubuntu-slim:0.1
+        name: test-workload
+        resources:
+          limits:
+            cpu: 100m
+            memory: 50Mi
+          requests:
+            cpu: 100m
+            memory: 50Mi
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: test-workload-vpa
+spec:
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledResources:
+          - cpu
+          - memory
+        controlledValues: RequestsAndLimits
+        maxAllowed:
+          cpu: 1
+          memory: 500Mi
+        minAllowed:
+          cpu: 100m
+          memory: 50Mi
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: test-workload
+  updatePolicy:
+    updateMode: Auto
