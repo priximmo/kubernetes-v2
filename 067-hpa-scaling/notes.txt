@@ -86,3 +86,21 @@ while true; do curl $SVC_IP;sleep 0.01; done
       - type: Percent
         value: 100
         periodSeconds: 60
+
+
+# Get standard metrics
+
+kubectl get deployment metrics-server -n kube-system
+
+kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes | jq
+kubectl get --raw /apis/metrics.k8s.io/v1beta1/pods | jq
+
+
+kubectl get - raw /apis/custom.metrics.k8s.io/v1beta1 | jq
+
+
+https://github.com/kubernetes-sigs/custom-metrics-apiserver
+
+
+
+kg apiservice
