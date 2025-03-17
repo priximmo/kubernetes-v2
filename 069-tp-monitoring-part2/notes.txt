@@ -1,0 +1,33 @@
+
+# kubelet cadvisor metrics
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: metrics-scraper
+  namespace: monitoring
+spec:
+  serviceAccount: prometheusaccount
+  containers:
+  - command:
+    - tail
+    - -f
+    - /dev/null
+    image: alpine/curl
+    name: metrics-scraper
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+
+kubectl exec -ti metrics-scraper -- sh
+
+curl -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" https://192.168.144.1
+0:10250/metrics/cadvisor -k
+
+# Metric list > https://kubernetes.io/docs/reference/instrumentation/metrics/
+
+metrics/cadvisor : container
+metrics : kubelet global
+stats/summary : stats about nodes, volumes, pods containers
+metrics/resource : cpu/memory usage per pod
+metrics/probes : aggregate metrics for probes
