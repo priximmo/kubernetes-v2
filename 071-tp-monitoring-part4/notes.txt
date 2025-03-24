@@ -1,1 +1,33 @@
+# dashboards
+
 1860
+315
+
+# with helm
+
+grafana:
+  resources:
+    limits:
+      cpu: 1
+      memory: 1G
+  persistence:
+    enabled: true
+    type: sts
+    storageClassName: "local-path"
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi
+prometheus:
+  prometheusSpec:
+    replicas: 2
+    limits:
+      cpu: 1
+      memory: 2G
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "local-path"
+          resources:
+            requests:
+              storage: 5Gi
+
