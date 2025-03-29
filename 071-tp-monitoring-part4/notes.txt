@@ -5,6 +5,14 @@
 
 # with helm
 
+curl https://raw.githubusercontent.com/kubernetes/helm/master/scripts/get-helm-3 > get_helm.sh
+chmod +x get_helm.sh
+./get_helm.sh
+helm repo update
+helm repo add bitnami https://charts.bitnami.com/bitnami
+
+helm install prometheus-stack prometheus-community/kube-prometheus-stack --namespace monitoring -f values.yaml
+
 grafana:
   resources:
     limits:

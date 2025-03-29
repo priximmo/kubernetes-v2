@@ -37,9 +37,6 @@ Vagrant.configure(2) do |config|
   	{ :hostname => "k0c0", :ip => "192.168.144.100", :cpus => 2, :mem => 2048, :type => "controller" },
   	{ :hostname => "k0c1", :ip => "192.168.144.101", :cpus => 2, :mem => 2048, :type => "worker" },
   	{ :hostname => "k0c2", :ip => "192.168.144.102", :cpus => 2, :mem => 2048, :type => "worker" },
-  	{ :hostname => "k0c3", :ip => "192.168.144.103", :cpus => 2, :mem => 2048, :type => "worker" },
-  	{ :hostname => "k0c4", :ip => "192.168.144.104", :cpus => 2, :mem => 2048, :type => "worker" },
-  	{ :hostname => "k0c5", :ip => "192.168.144.105", :cpus => 2, :mem => 2048, :type => "worker" },
     { :hostname => "k0o", :ip => "192.168.144.106", :cpus => 2, :mem => 1024, :type => "ext" },    
 	]
 
