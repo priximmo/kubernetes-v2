@@ -1,0 +1,104 @@
+curl -fsSL https://get.docker.com -o get-docker.sh 2>&1 >/dev/null
+chmod +x get-docker.sh
+./get-docker.sh
+
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+
+# Kubernetes 1.19
+wget https://dl.k8s.io/v1.19.16/kubernetes-server-linux-amd64.tar.gz
+tar xzvf kubernetes-server-linux-amd64.tar.gz
+sudo cp kubernetes/server/bin/kube-apiserver /usr/local/bin/
+sudo chmod +x /usr/local/bin/*
+
+# Api-server
+
+kube-apiserver
+kube-apiserver --etcd-servers http://127.0.0.1:2379
+
+# etcd
+
+ETCD_VER=v3.5.21
+GITHUB_URL=https://github.com/etcd-io/etcd/releases/download
+wget ${GITHUB_URL}/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz
+tar xzvf etcd-${ETCD_VER}-linux-amd64.tar.gz
+
+sudo cp etcd-v3.5.21-linux-amd64/etcd* /usr/local/bin
+sudo chmod +x /usr/local/bin/*
+
+# List things
+
+kubectl get nodes
+kubectl get pods
+
+# try to create a pod
+kubectl create deployment web --image=nginx
+kubectl get all
+
+# kube-controller-manager
+kube-controller-manager
+kube-controller-manager --master http://localhost:8080
+Note : --kubeconfig 
+
+kubectl get all
+
+# Fix service account
+
+kube-apiserver --etcd-servers http://127.0.0.1:2379 --disable-admission-plugins=ServiceAccount
+kubectl get all
+
+# Kubelet
+
+mkdir ~/.kube
+
+echo "
+apiVersion: v1
+kind: Config
+current-context: localhost
+contexts:
+- name: localhost
+  context:
+    cluster: localhost
+clusters:
+- name: localhost
+  cluster:
+    server: http://localhost:8080
+" > ~/.kube/config
+
+kubelet --kubeconfig ~/.kube/config
+
+Fix: kubelet --kubeconfig ~/.kube/config --cgroup-driver=systemd
+
+kubectl get all
+
+# Kube-scheduler
+
+kube-scheduler --master http://localhost:8080
+
+kubectl get all
+
+or without scheduler
+
+```
+kubectl create -f- <<EOF
+apiVersion: v1
+kind: Binding
+metadata:
+  name: name-of-the-pod
+target:
+  apiVersion: v1
+  kind: Node
+  name: name-of-the-node
+EOF
+```
+
+# Expose the deployment
+
+kubectl expose deployment web --port=80
+
+kubectl get service
+
+# kube-proxy
+
+kube-proxy --master http://localhost:8080
