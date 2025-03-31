@@ -2,6 +2,9 @@
 
 source /vagrant/env.sh
 
+echo "Host *
+    StrictHostKeyChecking no" > /root/.ssh/config
+
 ssh-keygen -b 2048 -t rsa -f /root/.ssh/id_rsa -q -N ''
 while read IP FQDN HOST SUBNET; do 
     sshpass -p 'password' ssh-copy-id -i ~/.ssh/id_rsa.pub root@${HOST}

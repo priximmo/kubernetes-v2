@@ -18,6 +18,8 @@ git clone --depth 1 https://github.com/kelseyhightower/kubernetes-the-hard-way.g
 
 cd $ROOT_DIR
 
+sed -i s/"arm64"/"amd64"/g downloads.txt
+
 wget -qq --https-only -P downloads -i downloads.txt
 
 ls -larth downloads

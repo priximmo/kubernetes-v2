@@ -26,9 +26,14 @@ echo "192.168.26.100  server.kubernetes.local server
 192.168.26.103  node-0.kubernetes.local node-0 10.200.0.0/24
 192.168.26.104  node-1.kubernetes.local node-1 10.200.1.0/24" > machines.txt
 
+mkdir -p /root/.ssh/
+
+echo "Host *
+    StrictHostKeyChecking no" > /root/.ssh/config
+
 ssh-keygen -b 2048 -t rsa -f /root/.ssh/id_rsa -q -N ''
 while read IP FQDN HOST SUBNET; do 
-    sshpass -p 'password' ssh-copy-id -i ~/.ssh/id_rsa.pub root@${HOST}
+    sshpass -p 'password' ssh-copy-id -i /root/.ssh/id_rsa.pub root@${HOST}
 done < machines.txt
 
 sed -i \
