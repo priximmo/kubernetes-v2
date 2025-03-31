@@ -24,10 +24,10 @@ Vagrant.configure(2) do |config|
 
 	# set servers list and their parameters
 	NODES = [
-  	{ :hostname => "jumbox", :ip => "192.168.26.90", :cpus => 1, :mem => 1024, :type => "admin" },
   	{ :hostname => "server", :ip => "192.168.26.100", :cpus => 4, :mem => 2048, :type => "kube_master" },
   	{ :hostname => "node-0", :ip => "192.168.26.103", :cpus => 2, :mem => 2048, :type => "kube_worker" },
-    { :hostname => "node-1", :ip => "192.168.26.104", :cpus => 2, :mem => 2048, :type => "kube_worker" }
+    { :hostname => "node-1", :ip => "192.168.26.104", :cpus => 2, :mem => 2048, :type => "kube_worker" },
+    { :hostname => "jumbox", :ip => "192.168.26.90", :cpus => 1, :mem => 1024, :type => "admin" }
   ]
 
 	# define /etc/hosts for all servers
@@ -60,6 +60,11 @@ Vagrant.configure(2) do |config|
           echo #{ssh_pub_key} >> /home/vagrant/.ssh/authorized_keys
           echo #{ssh_pub_key} >> /root/.ssh/authorized_keys
         SHELL
+      end
+      if node[:type] == "admin"
+        cfg.vm.provision :shell, :path => "00_install_prerequisites.sh"
+        cfg.vm.provision :shell, :path => "01_install_hosts.sh"
+        cfg.vm.provision :shell, :path => "02_install_certs.sh"
       end
 
     end # end config
