@@ -2,6 +2,12 @@
 
 ## prerequisites
 
+echo "###################################################################################"
+echo
+echo "## Prerequites"
+echo
+echo "###################################################################################"
+
 source /vagrant/env.sh
 
 apt -y install wget curl vim openssl git sshpass

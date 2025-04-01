@@ -27,7 +27,7 @@ Vagrant.configure(2) do |config|
   	{ :hostname => "server", :ip => "192.168.26.100", :cpus => 4, :mem => 2048, :type => "kube_master" },
   	{ :hostname => "node-0", :ip => "192.168.26.103", :cpus => 2, :mem => 2048, :type => "kube_worker" },
     { :hostname => "node-1", :ip => "192.168.26.104", :cpus => 2, :mem => 2048, :type => "kube_worker" },
-    { :hostname => "jumbox", :ip => "192.168.26.90", :cpus => 1, :mem => 1024, :type => "admin" }
+    { :hostname => "jumpbox", :ip => "192.168.26.90", :cpus => 1, :mem => 1024, :type => "admin" }
   ]
 
 	# define /etc/hosts for all servers
@@ -68,6 +68,10 @@ Vagrant.configure(2) do |config|
         cfg.vm.provision :shell, :path => "03_install_kubeconfig.sh"
         cfg.vm.provision :shell, :path => "04_install_etcd.sh"
         cfg.vm.provision :shell, :path => "05_install_control_plane.sh"
+        cfg.vm.provision :shell, :path => "06_install_workers.sh"
+        cfg.vm.provision :shell, :path => "07_install_remote_access.sh"
+        cfg.vm.provision :shell, :path => "08_install_pod_routes.sh"
+        cfg.vm.provision :shell, :path => "09_tests.sh"
       end
 
     end # end config

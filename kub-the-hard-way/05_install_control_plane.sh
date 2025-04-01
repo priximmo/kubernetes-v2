@@ -1,5 +1,11 @@
 #!/bin/bash
 
+echo "###################################################################################"
+echo
+echo "## Control Plane"
+echo
+echo "###################################################################################"
+
 source /vagrant/env.sh
 
 cd $ROOT_DIR
@@ -16,9 +22,7 @@ scp \
   downloads/kubectl \
   root@server:/usr/local/bin/
 
-ssh root@server "
-  chmod +x /usr/local/bin/*
-  "
+ssh root@server "chmod +x /usr/local/bin/*"
 
 scp \
   kube-controller-manager.kubeconfig \
@@ -30,7 +34,6 @@ scp \
   service-accounts.crt \
   encryption-config.yaml \
   root@server:/var/lib/kubernetes/
-
 
 scp \
   units/kube-apiserver.service \
@@ -48,6 +51,8 @@ ssh root@server "
   systemctl enable kube-apiserver kube-controller-manager kube-scheduler; \
   systemctl start kube-apiserver kube-controller-manager kube-scheduler
   "
+
+sleep 30s
 
 ssh root@server "kubectl apply -f /etc/kubernetes/config/kube-apiserver-to-kubelet.yaml --kubeconfig admin.kubeconfig"
 
