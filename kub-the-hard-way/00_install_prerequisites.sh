@@ -12,6 +12,8 @@ source /vagrant/env.sh
 
 apt -y install wget curl vim openssl git sshpass
 
+echo "Prerequisites"
+
 ## install kubectl
 
 curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"

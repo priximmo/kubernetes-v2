@@ -28,6 +28,3 @@ EOF
 ssh root@node-1 <<EOF
   ip route add ${NODE_0_SUBNET} via ${NODE_0_IP}
 EOF
-
-kubectl create secret generic kubernetes-the-hard-way \
-  --from-literal="mykey=mydata"
