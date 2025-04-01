@@ -39,7 +39,7 @@ ls -1 *.crt *.key *.csr
 ## push workers certs
 
 for host in node-0 node-1; do
-  ssh root@$host mkdir /var/lib/kubelet/
+  ssh root@$host mkdir -p /var/lib/kubelet/
   
   scp ca.crt root@$host:/var/lib/kubelet/
     
