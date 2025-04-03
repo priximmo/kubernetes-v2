@@ -1,0 +1,119 @@
+
+# Create a rootCA
+
+cat <<EOF > ca.conf
+[req]
+default_bits       = 4096              # Taille de la clé
+distinguished_name = req_distinguished_name
+x509_extensions    = v3_ca             # Extension pour un certificat de CA
+prompt             = no                # Pas de questions interactives
+
+[req_distinguished_name]
+C  = FR
+ST = Ile-de-France
+L  = Paris
+O  = MonOrganisation
+OU = IT
+CN = MonRootCA
+
+[v3_ca]
+subjectKeyIdentifier    = hash
+authorityKeyIdentifier  = keyid:always,issuer
+basicConstraints        = critical, CA:true
+keyUsage                = critical, digitalSignature, keyCertSign, cRLSign
+EOF
+
+openssl genrsa -out ca.key 4096 # private key
+
+openssl req -x509 -new -nodes -key ca.key -sha256 -days 3650 -config ca.conf -out ca.crt
+
+-new : new request
+-nodes : No DES > without password
+-x509 : format
+-sha256 : signature has algo
+
+# Create a client cert
+
+openssl genrsa -out client.key 4096
+
+cat <<EOF > client.conf
+[ req ]
+default_bits       = 4096
+distinguished_name = req_distinguished_name
+prompt             = no
+
+[ req_distinguished_name ]
+C  = FR
+ST = Paris
+L  = Paris
+O  = MonOrganisation
+OU = IT
+CN = monClient
+EOF
+
+openssl req -new -key client.key -out client.csr -config client.conf
+
+# CSR signature
+
+openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -days 365 -sha256
+
+openssl verify -CAfile ca.crt client.crt
+
+# Server certificate
+
+openssl genrsa -out server.key 4096
+
+openssl req -new -key server.key -out server.csr -subj "/C=FR/ST=Ile-de-France/L=Paris/O=MyOrg/OU=Web/CN=localhost"
+
+# CSR signature
+
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out server.crt -days 365 -sha256
+
+# Copy server certs
+
+cp server.* /etc/nginx/certs/
+
+# Nginx
+
+apt install nginx
+
+cat <<EOF > /etc/nginx/sites-enabled/default
+server {
+    listen 443 ssl;
+    server_name localhost;
+    ssl_certificate     /etc/nginx/certs/server.crt;
+    ssl_certificate_key /etc/nginx/certs/server.key;
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+}
+EOF
+
+systemctl reload nginx
+systemctl restart nginx
+
+# tests without auth
+
+curl --cacert ca.crt https://localhost
+
+# with auth
+
+cat <<EOF > /etc/nginx/sites-enabled/default
+server {
+    listen 443 ssl;
+    server_name localhost;  # On fait correspondre "localhost"
+    ssl_certificate     /etc/nginx/certs/server.crt;
+    ssl_certificate_key /etc/nginx/certs/server.key;
+    ssl_verify_client on;
+    ssl_client_certificate /etc/nginx/certs/ca.crt;
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+    }
+}
+EOF
+
+# test
+
+curl --cacert ca.crt --cert client.crt --key client.key  https://localhost
