@@ -1,0 +1,13 @@
+# etcdctl version
+# etcdctl --endpoints="192.168.12.180:2379,192.168.12.181:2379,192.168.12.182:2379" endpoint status --write-out=table
+
+# export ETCDCTL_API=3
+# etcdctl put foo bar
+# etcdctl get foo
+# etcdctl put foo bar_new
+# etcdctl get foo
+# etcdctl get foo --rev 2
+# etcdctl del foo
+# etcdctl get foo --rev 2
+# etcdctl watch foo
+# etcdctl watch --rev=2 foo
