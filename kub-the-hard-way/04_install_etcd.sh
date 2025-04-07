@@ -16,9 +16,9 @@ envsubst < configs/encryption-config.yaml > encryption-config.yaml
 
 scp encryption-config.yaml root@server:~/
 
-tar xzf downloads/etcd-v3.4.34-linux-amd64.tar.gz
+tar xzf downloads/etcd-v*-linux-amd64.tar.gz
 
-scp etcd-v3.4.34-linux-amd64/etcd* root@server:/usr/local/bin/
+scp etcd-v*-linux-amd64/etcd* root@server:/usr/local/bin/
 ssh root@server "chmod +x /usr/local/bin/*"
 scp units/etcd.service root@server:/etc/systemd/system/
 

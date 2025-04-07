@@ -28,9 +28,9 @@ cd $ROOT_DIR
 for host in node-0 node-1; do
   scp \
     downloads/runc.amd64 \
-    downloads/crictl-v1.31.1-linux-amd64.tar.gz \
-    downloads/cni-plugins-linux-amd64-v1.6.0.tgz \
-    downloads/containerd-2.0.0-linux-amd64.tar.gz \
+    downloads/crictl-v*-linux-amd64.tar.gz \
+    downloads/cni-plugins-linux-amd64-v*.tgz \
+    downloads/containerd-*-linux-amd64.tar.gz \
     configs/99-loopback.conf \
     configs/containerd-config.toml \
     configs/kubelet-config.yaml \
@@ -71,8 +71,8 @@ done
 cd $ROOT_DIR
 
 for host in node-0 node-1; do
-  ssh root@$host "apt-get update; \
-    apt-get -y -q install socat conntrack ipset; \
+  ssh root@$host "apt update -q; \
+    apt -y -q install socat conntrack ipset; \
     swapoff -a; \
     mkdir -p \
       /etc/cni/net.d \
@@ -82,9 +82,9 @@ for host in node-0 node-1; do
       /var/lib/kubernetes \
       /var/run/kubernetes; \
       mkdir -p containerd; \
-      tar -xvf crictl-v1.31.1-linux-amd64.tar.gz; \
-      tar -xvf containerd-2.0.0-linux-amd64.tar.gz -C containerd; \
-      tar -xvf cni-plugins-linux-amd64-v1.6.0.tgz -C /opt/cni/bin/; \
+      tar -xvf crictl-v*-linux-amd64.tar.gz; \
+      tar -xvf containerd-*-linux-amd64.tar.gz -C containerd; \
+      tar -xvf cni-plugins-linux-amd64-v*.tgz -C /opt/cni/bin/; \
       mv runc.amd64 runc; \
       mv crictl runc /usr/local/bin/; \
       mv containerd/bin/* /bin/
