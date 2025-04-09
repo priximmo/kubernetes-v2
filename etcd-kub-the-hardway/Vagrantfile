@@ -22,7 +22,7 @@ Vagrant.configure(2) do |config|
 	# some settings for common server
   common = <<-SHELL
   sudo apt update -qq 2>&1 >/dev/null
-  sudo apt install -y -qq unzip iftop curl software-properties-common git vim tree net-tools telnet git 2>&1 >/dev/null
+  sudo apt install -y -qq unzip curl git vim tree net-tools git 2>&1 >/dev/null
   sed -i 's/.*ChallengeResponseAuthentication no/ChallengeResponseAuthentication yes/g' /etc/ssh/sshd_config
   sed -i 's/.*PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config
   sudo sed -i 's/.*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
