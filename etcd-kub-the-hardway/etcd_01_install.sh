@@ -74,8 +74,8 @@ while read IP FQDN HOST; do
 
   ssh -n root@${HOST} mkdir -p /etc/etcd /var/lib/etcd \
 
-  scp -B *.crt \
-    *.key \
+  scp -B ${HOST}*.crt \
+    ${HOST}*.key \
     ca.crt \
     root@${HOST}:/etc/etcd/
 

@@ -41,11 +41,7 @@ Vagrant.configure(2) do |config|
   	#{ :hostname => "server", :ip => "192.168.26.100", :cpus => 4, :mem => 2048, :type => "kube_master" },
   	#{ :hostname => "node-0", :ip => "192.168.26.103", :cpus => 2, :mem => 2048, :type => "kube_worker" },
     #{ :hostname => "node-1", :ip => "192.168.26.104", :cpus => 2, :mem => 2048, :type => "kube_worker" },
-<<<<<<< HEAD
     { :hostname => "jumpbox", :ip => "192.168.26.90", :cpus => 2, :mem => 512, :type => "admin" }
-=======
-    { :hostname => "jumpbox", :ip => "192.168.26.90", :cpus => 2, :mem => 1024, :type => "admin" }
->>>>>>> f9ca1b27e84d3ee462e78f9fa62b8f27d0a7d7be
   ]
 
 	# define /etc/hosts for all servers
@@ -82,19 +78,6 @@ Vagrant.configure(2) do |config|
 
       if node[:type] == "admin" && thw == "y"
         cfg.vm.provision :shell, :path => "etcd_01_install_certs.sh"
-<<<<<<< HEAD
-=======
-      #  cfg.vm.provision :shell, :path => "00_install_prerequisites.sh"
-      #  cfg.vm.provision :shell, :path => "01_install_hosts.sh"
-      #  cfg.vm.provision :shell, :path => "02_install_certs.sh"
-      #  cfg.vm.provision :shell, :path => "03_install_kubeconfig.sh"
-      #  cfg.vm.provision :shell, :path => "04_install_etcd.sh"
-      #  cfg.vm.provision :shell, :path => "05_install_control_plane.sh"
-      #  cfg.vm.provision :shell, :path => "06_install_workers.sh"
-      #  cfg.vm.provision :shell, :path => "07_install_remote_access.sh"
-      #  cfg.vm.provision :shell, :path => "08_install_pod_routes.sh"
-      #  cfg.vm.provision :shell, :path => "09_tests.sh"
->>>>>>> f9ca1b27e84d3ee462e78f9fa62b8f27d0a7d7be
       end
       #if node[:type] == "admin" && thw == "y"
       #  cfg.vm.provision :shell, :path => "00_install_prerequisites.sh"
