@@ -18,7 +18,6 @@ while read IP FQDN HOST SUBNET; do
 done < $MACHINE_FILE
 
 
-
 ## test ssh access
 while read IP FQDN HOST SUBNET; do ssh -n root@${IP} uname -o -m; done < $MACHINE_FILE
 
