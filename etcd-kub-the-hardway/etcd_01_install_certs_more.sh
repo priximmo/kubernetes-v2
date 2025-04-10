@@ -13,7 +13,7 @@ cd $ROOT_DIR
 
 ETCD_VERSION="v3.5.0"
 
-apt -y install wget curl vim openssl git sshpass
+apt -y -q install wget curl vim openssl git sshpass
 
 echo "192.168.26.110 etcd-1.kubernetes.local etcd-1
 192.168.26.111 etcd-2.kubernetes.local etcd-2
@@ -39,31 +39,34 @@ openssl genrsa -out ca.key 4096
 openssl req -x509 -new -nodes -key ca.key -days 10000 -out ca.crt -subj "/CN=etcd-ca"
 
 # gen peer key/crt
+while read IP FQDN HOST; do 
+  openssl genrsa -out "${HOST}-peer.key" 4096
 
-openssl genrsa -out "peer.key" 4096
+  openssl req -new -key "${HOST}-peer.key" -sha256 -out "${HOST}-peer.csr" -subj "/CN=${HOST}-peer" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:127.0.0.1,IP:127.0.1.1"
 
-openssl req -new -key "peer.key" -sha256 -out "peer.csr" -subj "/CN=peer" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:127.0.0.1,IP:127.0.1.1"
+  openssl x509 -req -days 3653 -in "${HOST}-peer.csr" \
+    -copy_extensions copyall \
+    -sha256 -CA "ca.crt" \
+    -CAkey "ca.key" \
+    -CAcreateserial \
+    -out "${HOST}-peer.crt"
 
-openssl x509 -req -days 3653 -in "peer.csr" \
-  -copy_extensions copyall \
-  -sha256 -CA "ca.crt" \
-  -CAkey "ca.key" \
-  -CAcreateserial \
-  -out "peer.crt"
-
+done < $ETCD_FILE
 
 # gen client key/crt
+while read IP FQDN HOST; do 
+  openssl genrsa -out "${HOST}-client.key" 4096
 
-openssl genrsa -out "client.key" 4096
+  openssl req -new -key "${HOST}-client.key" -sha256 -out "${HOST}-client.csr" -subj "/CN=${HOST}-client" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:127.0.0.1,IP:127.0.1.1"
 
-openssl req -new -key "client.key" -sha256 -out "client.csr" -subj "/CN=client" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:127.0.0.1,IP:127.0.1.1"
+  openssl x509 -req -days 3653 -in "${HOST}-client.csr" \
+    -copy_extensions copyall \
+    -sha256 -CA "ca.crt" \
+    -CAkey "ca.key" \
+    -CAcreateserial \
+    -out "${HOST}-client.crt"
 
-openssl x509 -req -days 3653 -in "client.csr" \
-  -copy_extensions copyall \
-  -sha256 -CA "ca.crt" \
-  -CAkey "ca.key" \
-  -CAcreateserial \
-  -out "client.crt"
+done < $ETCD_FILE
 
 ls -1 *.crt *.key *.csr
 
@@ -73,8 +76,8 @@ while read IP FQDN HOST; do
 
   ssh -n root@${HOST} mkdir -p /etc/etcd /var/lib/etcd \
 
-  scp -B *.crt \
-    *.key \
+  scp -B ${HOST}*.crt \
+    ${HOST}*.key \
     ca.crt \
     root@${HOST}:/etc/etcd/
 
@@ -88,8 +91,8 @@ while read IP FQDN HOST; do
   CLUSTER="${CLUSTER}etcd-${i}=https://${IP}:2380"
 done < $ETCD_FILE
 
-while read IP FQDN HOST; do
 
+while read IP FQDN HOST; do
 echo "ETCD_NAME=${HOST}
 ETCD_DATA_DIR=/var/lib/etcd
 ETCD_LISTEN_PEER_URLS=\"https://${IP}:2380\"
@@ -101,12 +104,14 @@ ETCD_INITIAL_CLUSTER_TOKEN=\"etcd-cluster\"
 ETCD_INITIAL_CLUSTER_STATE=new
 ETCD_CLIENT_CERT_AUTH=true
 ETCD_TRUSTED_CA_FILE=/etc/etcd/ca.crt
-ETCD_CERT_FILE=/etc/etcd/client.crt
-ETCD_KEY_FILE=/etc/etcd/client.key
+ETCD_CERT_FILE=/etc/etcd/${HOST}-client.crt
+ETCD_KEY_FILE=/etc/etcd/${HOST}-client.key
 ETCD_PEER_CLIENT_CERT_AUTH=true
 ETCD_PEER_TRUSTED_CA_FILE=/etc/etcd/ca.crt
-ETCD_PEER_CERT_FILE=/etc/etcd/peer.crt
-ETCD_PEER_KEY_FILE=/etc/etcd/peer.key" > ${HOST}.etcd.default
+ETCD_PEER_CERT_FILE=/etc/etcd/${HOST}-peer.crt
+ETCD_HEARTBEAT_INTERVAL=500
+ETCD_ELECTION_TIMEOUT=3000
+ETCD_PEER_KEY_FILE=/etc/etcd/${HOST}-peer.key" > ${HOST}.etcd.default
 done < $ETCD_FILE
 
 while read IP FQDN HOST; do
@@ -125,10 +130,10 @@ LimitNOFILE=40000
 
 [Install]
 WantedBy=multi-user.target" > ${HOST}.etcd.systemd
-
 done < $ETCD_FILE
 
 while read IP FQDN HOST; do
+  scp -B ${HOST}.etcd.default root@${HOST}:/etc/default/etcd
 
   ssh -n root@${HOST} mkdir -p /etc/etcd /var/lib/etcd
 
@@ -143,8 +148,8 @@ while read IP FQDN HOST; do
     chmod 700 /var/lib/etcd; \
     systemctl daemon-reload; \
     systemctl enable etcd; \
-    systemctl start etcd
+    systemctl start etcd  
   "
 done < $ETCD_FILE
 
-# etcdctl --endpoints=https://192.168.5.100:2379 --cacert=ca.crt --cert=client.crt --key=client.key member list
+# etcdctl --endpoints=https://192.168.26.110:2379 --cacert=ca.crt --cert=etcd-1-client.crt --key=etcd-1-client.key member list
