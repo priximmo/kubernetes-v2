@@ -47,11 +47,24 @@ while read IP FQDN HOST; do
   openssl x509 -req -days 3653 -in "${HOST}-peer.csr" \
     -copy_extensions copyall \
     -sha256 -CA "ca-etcd.crt" \
-    -CAkey "ca.key" \
+    -CAkey "ca-etcd.key" \
     -CAcreateserial \
     -out "${HOST}-peer.crt"
 
 done < $ETCD_FILE
+
+# gen server key/crt
+
+openssl genrsa -out "server-etcd.key" 4096
+
+openssl req -new -key "server-etcd.key" -sha256 -out "server.csr" -subj "/CN=server" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,DNS:haetcd,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:192.168.26.113,IP:127.0.0.1,IP:127.0.1.1"
+
+openssl x509 -req -days 3653 -in "server.csr" \
+  -copy_extensions copyall \
+  -sha256 -CA "ca-etcd.crt" \
+  -CAkey "ca-etcd.key" \
+  -CAcreateserial \
+  -out "server-etcd.crt"
 
 # gen client key/crt
 
@@ -62,7 +75,7 @@ openssl req -new -key "client-etcd.key" -sha256 -out "client.csr" -subj "/CN=cli
 openssl x509 -req -days 3653 -in "client.csr" \
   -copy_extensions copyall \
   -sha256 -CA "ca-etcd.crt" \
-  -CAkey "ca.key" \
+  -CAkey "ca-etcd.key" \
   -CAcreateserial \
   -out "client-etcd.crt"
 
@@ -104,8 +117,8 @@ ETCD_INITIAL_CLUSTER_TOKEN=\"etcd-cluster\"
 ETCD_INITIAL_CLUSTER_STATE=new
 ETCD_CLIENT_CERT_AUTH=true
 ETCD_TRUSTED_CA_FILE=/etc/etcd/ca-etcd.crt
-ETCD_CERT_FILE=/etc/etcd/client-etcd.crt
-ETCD_KEY_FILE=/etc/etcd/client-etcd.key
+ETCD_CERT_FILE=/etc/etcd/server-etcd.crt
+ETCD_KEY_FILE=/etc/etcd/server-etcd.key
 ETCD_PEER_CLIENT_CERT_AUTH=true
 ETCD_PEER_TRUSTED_CA_FILE=/etc/etcd/ca-etcd.crt
 ETCD_PEER_CERT_FILE=/etc/etcd/${HOST}-peer.crt
@@ -153,4 +166,4 @@ while read IP FQDN HOST; do
 done < $ETCD_FILE
 
 # etcdctl --endpoints=https://192.168.26.110:2379 --cacert=ca-etcd.crt --cert=client-etcd.crt --key=client.key member list
-#etcdctl --endpoints=https://haetcd:2379 --cacert=ca-etcd.crt --cert=client-etcd.crt --key=client.key member list
+#etcdctl --endpoints=https://haetcd:2379 --cacert=ca-etcd.crt --cert=client-etcd.crt --key=client-etcd.key member list

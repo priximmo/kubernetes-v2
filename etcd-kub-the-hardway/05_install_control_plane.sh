@@ -27,6 +27,8 @@ ssh root@server "chmod +x /usr/local/bin/*"
 scp \
   kube-controller-manager.kubeconfig \
   kube-scheduler.kubeconfig \
+  ca-etcd.crt ca-etcd.key \
+  client-etcd.crt client-etcd.key \
   ca.crt ca.key \
   kube-api-server.key \
   kube-api-server.crt \
@@ -35,7 +37,7 @@ scp \
   encryption-config.yaml \
   root@server:/var/lib/kubernetes/
 
-sed s#--etcd-servers=.*#--etcd-servers=https://haetcd:2379#g units/kube-apiserver.service
+sed s#--etcd-servers=.*#"--etcd-servers=https://haetcd:2379 \\\ \n  --etcd-cafile=/var/lib/kubernetes/ca-etcd.crt \\\ \n  --etcd-certfile=/var/lib/kubernetes/client-etcd.crt \\\ \n  --etcd-keyfile=/var/lib/kubernetes/client-etcd.key \\\ "#g units/kube-apiserver.service
 
 scp \
   units/kube-apiserver.service \
