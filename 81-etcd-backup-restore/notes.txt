@@ -1,0 +1,5 @@
+etcdctl --endpoints=https://haetcd:2379 --cacert=ca-etcd.crt --cert=client-etcd.crt --key=client-etcd.key member list
+
+ETCDCTL_API=3 etcdctl --data-dir /var/lib/etcd snapshot restore --name=etcd-1 --initial-cluster etcd-1=https://192.168.26.110:2380,etcd-2=https://192.168.26.111:2380,etcd-3=https://192.168.26.112:2380 --initial-advertise-peer-urls=https://192.168.26.110:2380 snp.db
+
+ETCDCTL_API=3 etcdctl --endpoints=https://haetcd:2379 --cacert=ca-etcd.crt --cert=client-etcd.crt --key=client.key snapshot save snp.db
