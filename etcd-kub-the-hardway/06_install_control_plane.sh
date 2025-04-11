@@ -27,7 +27,7 @@ ssh root@server "chmod +x /usr/local/bin/*"
 scp \
   kube-controller-manager.kubeconfig \
   kube-scheduler.kubeconfig \
-  ca-etcd.crt ca-etcd.key \
+  ca-etcd.crt \
   client-etcd.crt client-etcd.key \
   ca.crt ca.key \
   kube-api-server.key \

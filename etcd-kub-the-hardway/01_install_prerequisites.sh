@@ -10,7 +10,7 @@ echo "##########################################################################
 
 source /vagrant/env.sh
 
-apt -y install wget curl vim openssl git sshpass
+apt -y -q install wget curl vim openssl git sshpass
 
 echo "Prerequisites"
 

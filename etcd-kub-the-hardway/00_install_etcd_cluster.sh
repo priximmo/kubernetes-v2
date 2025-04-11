@@ -59,9 +59,9 @@ done < $ETCD_FILE
 
 openssl genrsa -out "server-etcd.key" 4096
 
-openssl req -new -key "server-etcd.key" -sha256 -out "server.csr" -subj "/CN=server" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,DNS:haetcd,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:192.168.26.113,IP:127.0.0.1,IP:127.0.1.1"
+openssl req -new -key "server-etcd.key" -sha256 -out "server-etcd.csr" -subj "/CN=server" -addext "subjectAltName=DNS:etcd-1,DNS:etcd-2,DNS:etcd-3,DNS:localhost,DNS:haetcd,IP:192.168.26.110,IP:192.168.26.111,IP:192.168.26.112,IP:192.168.26.113,IP:127.0.0.1,IP:127.0.1.1"
 
-openssl x509 -req -days 3653 -in "server.csr" \
+openssl x509 -req -days 3653 -in "server-etcd.csr" \
   -copy_extensions copyall \
   -sha256 -CA "ca-etcd.crt" \
   -CAkey "ca-etcd.key" \
@@ -148,10 +148,6 @@ WantedBy=multi-user.target" > ${HOST}.etcd.systemd
 done < $ETCD_FILE
 
 while read IP FQDN HOST; do
-  scp -B ${HOST}.etcd.default root@${HOST}:/etc/default/etcd
-
-  ssh -n root@${HOST} mkdir -p /etc/etcd /var/lib/etcd
-
   scp -B ${HOST}.etcd.default root@${HOST}:/etc/default/etcd
 
   scp -B ${HOST}.etcd.systemd root@${HOST}:/etc/systemd/system/etcd.service

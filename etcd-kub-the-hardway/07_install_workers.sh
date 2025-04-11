@@ -82,9 +82,9 @@ for host in node-0 node-1; do
       /var/lib/kubernetes \
       /var/run/kubernetes; \
       mkdir -p containerd; \
-      tar -xvf crictl-v*-linux-amd64.tar.gz; \
-      tar -xvf containerd-*-linux-amd64.tar.gz -C containerd; \
-      tar -xvf cni-plugins-linux-amd64-v*.tgz -C /opt/cni/bin/; \
+      tar -xf crictl-v*-linux-amd64.tar.gz; \
+      tar -xf containerd-*-linux-amd64.tar.gz -C containerd; \
+      tar -xf cni-plugins-linux-amd64-v*.tgz -C /opt/cni/bin/; \
       mv runc.amd64 runc; \
       mv crictl runc /usr/local/bin/; \
       mv containerd/bin/* /bin/

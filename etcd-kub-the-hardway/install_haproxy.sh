@@ -39,7 +39,7 @@ listen stats
   stats refresh 2s
   stats auth xavki:password
 
-listen kubernetes-apiserver-https
+listen etcd
   bind *:2379
   mode tcp
   option log-health-checks
