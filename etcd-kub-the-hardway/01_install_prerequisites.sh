@@ -21,14 +21,10 @@ sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 kubectl version --client
 
 ## install thw repo
-cd /root/
-git clone --depth 1 https://github.com/kelseyhightower/kubernetes-the-hard-way.git
 
 cd $ROOT_DIR
 
-sed -i s/"arm64"/"amd64"/g downloads.txt
-
-wget -qq --https-only -P downloads -i downloads.txt
+wget -qq --https-only -P downloads -i downloads-amd64.txt
 
 ls -larth downloads
 

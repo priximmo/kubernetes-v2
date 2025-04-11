@@ -16,7 +16,7 @@ kubectl create secret generic testsecret --from-literal="mykey=mydata"
 
 sleep 10s
 
-ssh root@server 'etcdctl get /registry/secrets/default/testsecret | hexdump -C'
+kubectl get secret testsecret -o yaml
 
 sleep 10s
 

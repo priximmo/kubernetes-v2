@@ -37,7 +37,7 @@ scp \
   encryption-config.yaml \
   root@server:/var/lib/kubernetes/
 
-sed s#--etcd-servers=.*#"--etcd-servers=https://haetcd:2379 \\\ \n  --etcd-cafile=/var/lib/kubernetes/ca-etcd.crt \\\ \n  --etcd-certfile=/var/lib/kubernetes/client-etcd.crt \\\ \n  --etcd-keyfile=/var/lib/kubernetes/client-etcd.key \\\ "#g units/kube-apiserver.service
+sed -i s#--etcd-servers=.*#"--etcd-servers=https://haetcd:2379 \\\\\n  --etcd-cafile=/var/lib/kubernetes/ca-etcd.crt \\\\\n  --etcd-certfile=/var/lib/kubernetes/client-etcd.crt \\\\\n  --etcd-keyfile=/var/lib/kubernetes/client-etcd.key \\\\"#g units/kube-apiserver.service
 
 scp \
   units/kube-apiserver.service \
