@@ -1,0 +1,47 @@
+k create deploy mynginx --image=nginx:latest
+
+# backup
+
+ETCD_VERSION="v3.5.0"
+wget -q https://github.com/etcd-io/etcd/releases/download/${ETCD_VERSION}/etcd-${ETCD_VERSION}-linux-amd64.tar.gz
+tar -xzf "etcd-${ETCD_VERSION}-linux-amd64.tar.gz"
+sudo cp etcd-${ETCD_VERSION}-linux-amd64/etcd* /usr/local/bin/
+sudo chmod +x /usr/local/bin/*
+
+export ETCDCTL_API=3
+
+sudo etcdctl snapshot save /tmp/etcd-snapshot.db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+
+sudo cp /tmp/etcd-snapshot.db /vagrant/
+
+kubectl delete deploy mynginx
+
+sudo systemctl stop kubelet
+sudo rm -rf /var/lib/etcd/
+
+
+export ETCDCTL_API=3
+sudo etcdctl snapshot restore /vagrant/etcd-snapshot.db \
+  --name=kubm1 \
+  --data-dir=/var/lib/etcd \
+  --initial-cluster=kubm1=https://192.168.26.10:2380,kubm2=https://192.168.26.11:2380,kubm3=https://192.168.26.12:2380 \
+  --initial-advertise-peer-urls=https://192.168.26.10:2380 
+
+sudo etcdctl snapshot restore /vagrant/etcd-snapshot.db \
+  --name=kubm2 \
+  --data-dir=/var/lib/etcd \
+  --initial-cluster=kubm1=https://192.168.26.10:2380,kubm2=https://192.168.26.11:2380,kubm3=https://192.168.26.12:2380 \
+  --initial-advertise-peer-urls=https://192.168.26.11:2380 
+
+sudo etcdctl snapshot restore /vagrant/etcd-snapshot.db \
+  --name=kubm3 \
+  --data-dir=/var/lib/etcd \
+  --initial-cluster=kubm1=https://192.168.26.10:2380,kubm2=https://192.168.26.11:2380,kubm3=https://192.168.26.12:2380 \
+  --initial-advertise-peer-urls=https://192.168.26.12:2380 
+
+
+sudo etcdctl --cacert /etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key --endpoints=https://192.168.26.10:2379 member list
