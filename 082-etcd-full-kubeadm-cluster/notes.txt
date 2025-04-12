@@ -10,7 +10,7 @@ sudo chmod +x /usr/local/bin/*
 
 export ETCDCTL_API=3
 
-sudo etcdctl snapshot save /tmp/etcd-snapshot.db \
+sudo etcdctl snapshot save /vagrant/etcd-snapshot.db \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \
@@ -21,6 +21,14 @@ sudo cp /tmp/etcd-snapshot.db /vagrant/
 kubectl delete deploy mynginx
 
 sudo systemctl stop kubelet
+
+sudo pkill kube-apiserver
+sudo pkill etcd
+sudo pkill kube-scheduler
+sudo pkill core-dns
+
+sudo pkill kube-proxy
+
 sudo rm -rf /var/lib/etcd/
 
 
