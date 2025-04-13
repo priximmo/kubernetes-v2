@@ -1,4 +1,4 @@
-apiVersion: batch/v1beta1
+apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: etcd-backup
@@ -24,21 +24,40 @@ spec:
             env:
             - name: ETCDCTL_API
               value: "3"
-            command: ["/bin/sh"]
-            args: ["-c", "etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /etcd-backups/etcd-snapshot-$(date +%Y-%m-%d_%H:%M:%S).db"]
+            - name: RESTIC_REPOSITORY
+              value: /etcd-backups/
+            - name: RESTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: restic-secret
+                  key: restic_password
+            command: ["/bin/bash"]
+            args: 
+            - "-c"
+            - |
+                echo "$(date +%Y-%m-%d_%H-%M-%S) - Install prerequisites ended"
+                apt update && apt install -y -qq restic
+                if [ ! -e /etcd-backups/config ]; then
+                  echo "$(date +%Y-%m-%d_%H-%M-%S) - Initialisation du dépôt Restic local..."
+                  restic init
+                fi
+                echo "$(date +%Y-%m-%d_%H-%M-%S) - Make etcd backup in temp directory..."
+                etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/etcd-snapshot.db
+                echo "$(date +%Y-%m-%d_%H-%M-%S) - Move to restic repository..."
+                restic backup --verbose /tmp/etcd-snapshot.db
+                restic snapshots
+                echo "$(date +%Y-%m-%d_%H-%M-%S) - Clean restic repository..."
+                restic forget --keep-hourly 24 --keep-daily 7 --keep-weekly 4 --prune
+                echo "$(date +%Y-%m-%d_%H-%M-%S) - Backup ended"
             volumeMounts:
             - mountPath: /etc/kubernetes/pki/etcd
               name: certificates
               readOnly: true
             - mountPath: /etcd-backups
               name: backups
-          - name: backup-clean
-            image: alpine:latest
-            command: ["/usr/bin/find"]
-            args: ["/etcd-backups", "-type", "f", "-mtime", "+0", "-delete"]
-            volumeMounts:
-            - mountPath: /etcd-backups
-              name: backups
+            securityContext:
+              allowPrivilegeEscalation: false
+              runAsUser: 0
           restartPolicy: OnFailure
           nodeSelector:
             kubernetes.io/hostname: "kubm1"
