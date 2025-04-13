@@ -1,0 +1,28 @@
+# basic 
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: my-cronjob
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: "Allow"
+  startingDeadlineSeconds: 100
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  suspend: false
+  timeZone: "UTC"
+  
+  jobTemplate:
+    spec:
+      backoffLimit: 6
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          # ...
+          containers:
+            - name: my-container
+              image: busybox
+              args: ["echo", "Hello CronJob!"]
+          restartPolicy: OnFailure
