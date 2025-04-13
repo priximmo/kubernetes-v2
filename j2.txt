@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: restarter
+  namespace: default
+spec:
+  schedule: "*/2 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: cronjob-restarter-sa
+          restartPolicy: OnFailure
+          containers:
+          - name: restarter
+            image: bitnami/kubectl:latest
+            command: ["/bin/sh"]
+            args:
+              - "-c"
+              - |
+                echo "Restarting the deployment..."
+                kubectl rollout restart deployment/nginx || exit 1
+                echo "Executed"
