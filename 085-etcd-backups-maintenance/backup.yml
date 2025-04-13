@@ -1,0 +1,57 @@
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: etcd-backup
+  namespace: kube-system
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: "Forbid"
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: etcd-backup
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: etcd-backup
+        spec:
+          containers:
+          - name: etcd-backup
+            image: bitnami/etcd:3.5.0
+            env:
+            - name: ETCDCTL_API
+              value: "3"
+            command: ["/bin/sh"]
+            args: ["-c", "etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /etcd-backups/etcd-snapshot-$(date +%Y-%m-%d_%H:%M:%S).db"]
+            volumeMounts:
+            - mountPath: /etc/kubernetes/pki/etcd
+              name: certificates
+              readOnly: true
+            - mountPath: /etcd-backups
+              name: backups
+          - name: backup-clean
+            image: alpine:latest
+            command: ["/usr/bin/find"]
+            args: ["/etcd-backups", "-type", "f", "-mtime", "+0", "-delete"]
+            volumeMounts:
+            - mountPath: /etcd-backups
+              name: backups
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: "kubm1"
+          tolerations:
+          - effect: NoSchedule
+            operator: Exists
+          hostNetwork: true
+          volumes:
+          - name: certificates
+            hostPath:
+              path: /etc/kubernetes/pki/etcd
+              type: DirectoryOrCreate
+          - name: backups
+            hostPath:
+              path: /etcd-backups
+              type: DirectoryOrCreate

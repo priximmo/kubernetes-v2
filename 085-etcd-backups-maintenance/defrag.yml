@@ -1,0 +1,44 @@
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: etcd-defrag
+  namespace: kube-system
+spec:
+  schedule: "0 0 * * *"
+  concurrencyPolicy: "Forbid"
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: etcd-defrag
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: etcd-defrag
+        spec:
+          containers:
+          - name: etcd-defrag
+            image: bitnami/etcd:3.5.0
+            env:
+            - name: ETCDCTL_API
+              value: "3"
+            command: ["/bin/sh"]
+            args: ["-c", "etcdctl --endpoints=https://127.0.0.1:2379  defrag --cluster  --cacert /etc/kubernetes/pki/etcd/ca.crt --key /etc/kubernetes/pki/etcd/server.key --cert /etc/kubernetes/pki/etcd/server.crt"]
+            volumeMounts:
+            - mountPath: /etc/kubernetes/pki/etcd
+              name: certificates
+              readOnly: true
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: "kubm1"
+          tolerations:
+          - effect: NoSchedule
+            operator: Exists
+          hostNetwork: true
+          volumes:
+          - name: certificates
+            hostPath:
+              path: /etc/kubernetes/pki/etcd
+              type: DirectoryOrCreate
