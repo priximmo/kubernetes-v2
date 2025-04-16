@@ -1,0 +1,94 @@
+#!/bin/bash
+
+apt install -y haproxy
+
+
+echo '
+global
+    log         127.0.0.1 local2
+    chroot      /var/lib/haproxy
+    pidfile     /var/run/haproxy.pid
+    maxconn     4000
+    user        haproxy
+    group       haproxy
+    daemon
+    stats socket /var/lib/haproxy/stats
+
+defaults
+    mode                    http
+    log                     global
+    option                  httplog
+    option                  dontlognull
+    option http-server-close
+    option forwardfor       except 127.0.0.0/8
+    option                  redispatch
+    retries                 3
+    timeout http-request    10s
+    timeout queue           1m
+    timeout connect         10s
+    timeout client          1m
+    timeout server          1m
+    timeout http-keep-alive 10s
+    timeout check           10s
+    maxconn                 3000
+
+listen stats
+  bind *:9000
+  stats enable
+  stats uri /stats
+  stats refresh 2s
+  stats auth xavki:password
+
+listen ingress_http_port
+  bind *:80
+  mode tcp
+  option log-health-checks
+  timeout client 10m
+  timeout server 10m
+  balance roundrobin'> /etc/haproxy/haproxy.cfg
+
+awk '$2 ~ "kubw" && $1 ~ "^192" {print "  server "$2" "$2":80 check"}' /etc/hosts >> /etc/haproxy/haproxy.cfg
+
+systemctl reload haproxy
+
+
+#!/bin/bash
+
+apt install -y keepalived
+
+echo '
+vrrp_script reload_haproxy {
+    script "/usr/bin/killall -0 haproxy"
+    interval 1
+}
+
+vrrp_instance VI_1 {
+   virtual_router_id 100
+   state MASTER
+   priority 100
+
+   # interval de check
+   advert_int 1
+
+   # interface de synchro entre les LB
+   lvs_sync_daemon_interface eth1
+   interface eth1
+
+   # authentification entre les 2 machines LB
+   authentication {
+    auth_type PASS
+    auth_pass secret
+   }
+
+   # vip
+   virtual_ipaddress {
+    192.168.27.30/32 brd 192.168.27.255 scope global
+   }
+
+   track_script {
+     reload_haproxy
+   }
+
+}' > /etc/keepalived/keepalived.conf
+
+systemctl restart keepalived

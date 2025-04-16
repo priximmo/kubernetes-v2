@@ -1,0 +1,1 @@
+JOIN_COMMAND="kubeadm join 192.168.26.20:6666 --token dupchi.6x04b1yfihoebqfz --discovery-token-ca-cert-hash sha256:81d2647f73dcba1ed8e87d50b9db55323609d3b57db7cf266c91dcdbc3957fab  --certificate-key=e6ea83863f6a35e6ee6c347d7da9ec0f5a026a21db685923e7136fd4a7125371"

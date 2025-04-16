@@ -1,0 +1,38 @@
+
+# releases
+
+https://docs.nginx.com/nginx-ingress-controller/releases/
+
+# doc
+
+https://docs.nginx.com/nginx-ingress-controller/installation/installing-nic/installation-with-manifests/
+
+# process
+
+git clone https://github.com/nginx/kubernetes-ingress.git --branch v4.0.1
+
+cd kubernetes-ingress
+
+kubectl apply -f deployments/common/ns-and-sa.yaml
+
+kubectl apply -f deployments/rbac/rbac.yaml
+
+kubectl apply -f deployments/common/nginx-config.yaml
+
+kubectl apply -f deployments/common/ingress-class.yaml
+
+kubectl apply -f https://raw.githubusercontent.com/nginx/kubernetes-ingress/v4.0.1/deploy/crds.yaml
+
+kubectl apply -f deployments/daemon-set/nginx-ingress.yaml
+
+kubectl -n nginx-ingress patch daemonset nginx-ingress \
+  --type merge \
+  -p '{
+    "spec": {
+      "template": {
+        "spec": {
+          "hostNetwork": true
+        }
+      }
+    }
+  }'
