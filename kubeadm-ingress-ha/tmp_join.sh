@@ -1,1 +1,1 @@
-JOIN_COMMAND="kubeadm join 192.168.27.20:6666 --token luh37i.2i5dgi8dxx3g1one --discovery-token-ca-cert-hash sha256:84eac39722c12419b0d47fee51236d7fd8aeab2991887a474435b2f23b4381af  --certificate-key=3f863d731ffbea2f6bc50b8ce4d56f8d1e13f08b5e8260c5d7528a9aed7568a9"
+JOIN_COMMAND="kubeadm join 192.168.27.20:6666 --token dbfuif.asb5o7ddks5xaop5 --discovery-token-ca-cert-hash sha256:35762d75a3df55c49d313bade538ffd8afcbd5773c72b79423e4757d66499b7d  --certificate-key=c6528b909b517f75ed76300ad8147d8c110209d45ceedc614132600979ff5f6d"

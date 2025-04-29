@@ -12,9 +12,13 @@ Vagrant.configure(2) do |config|
 	# some settings for common server
   common = <<-SHELL
   sudo apt update -qq 2>&1 >/dev/null
-  sudo apt install -y -qq unzip iftop curl software-properties-common git vim tree net-tools telnet git 2>&1 >/dev/null
-  sed -i 's/ChallengeResponseAuthentication no/ChallengeResponseAuthentication yes/g' /etc/ssh/sshd_config
+  sudo apt install -y -qq unzip sshpass iftop curl software-properties-common git vim tree net-tools telnet git 2>&1 >/dev/null
+  sed -i 's/.*ChallengeResponseAuthentication no/ChallengeResponseAuthentication yes/g' /etc/ssh/sshd_config
+  sed -i 's/.*PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config
+  sudo sed -i 's/.*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+  echo 'root:password' | sudo chpasswd
   sudo systemctl restart sshd
+
   SHELL
 
   config.vm.box = "debian/bookworm64"
@@ -74,10 +78,16 @@ Vagrant.configure(2) do |config|
 
       if node[:type] == "kube_init"
         cfg.vm.provision :shell, :path => "install_init.sh"
+        cfg.vm.provision :shell, :path => "install_tools.sh"
       end      
 
       if node[:type] != "kube_init" && node[:type] != "haproxy_ing"
         cfg.vm.provision :shell, :path => "install_join.sh", :args => [node[:type]]
+      end
+
+      if node[:type] == "haproxy_ing"
+        cfg.vm.provision :shell, :path => "install_haproxy_ingress.sh"
+        cfg.vm.provision :shell, :path => "install_keepalived_ingress.sh"
       end
 
     end # end config

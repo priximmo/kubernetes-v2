@@ -63,4 +63,4 @@ sleep 20s
 
 install_tooling
 
-install_ingress
+#install_ingress
