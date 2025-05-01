@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-path
+  annotations:
+    nginx.org/rewrites: "serviceName=hello-un rewrite=/;serviceName=hello-deux rewrite=/"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: h.kub
+    http:
+      paths:
+      - pathType: Prefix
+        path: /un
+        backend:
+          service:
+            name: hello-un
+            port:
+              number: 80
+      - pathType: Prefix
+        path: /deux
+        backend:
+          service:
+            name: hello-deux
+            port:
+              number: 80
+

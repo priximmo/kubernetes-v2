@@ -1,0 +1,7 @@
+# behind the hood
+
+kubectl exec -n nginx-ingress  nginx-ingress-mkllm -- ls /etc/nginx/conf.d/
+
+kubectl exec -n nginx-ingress  nginx-ingress-mkllm -- cat /etc/nginx/conf.d/default-hello-host.conf
+
+kubectl -n default scale deploy hello-un --replicas 1
