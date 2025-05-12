@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: h.kub
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        path: /un(/|$)(.*)
+        backend:
+          service:
+            name: hello-un
+            port:
+              number: 80
+      - pathType: ImplementationSpecific
+        path: /deux(/|$)(.*)
+        backend:
+          service:
+            name: hello-deux
+            port:
+              number: 80
+

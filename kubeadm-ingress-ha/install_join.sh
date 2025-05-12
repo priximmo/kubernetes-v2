@@ -35,16 +35,3 @@ if [[ "$1" == "kube_master" ]]; then
 else
     $JOIN_COMMAND --apiserver-advertise-address=$IP
 fi
-
-if [[ "$HOSTNAME" == "kubw2" ]];then
-    echo "Host *
-        StrictHostKeyChecking no" > /root/.ssh/config
-
-    ssh-keygen -b 2048 -t rsa -f /root/.ssh/id_rsa -q -N ''
-
-    sshpass -p 'password' ssh-copy-id -i ~/.ssh/id_rsa.pub root@kubm1
-
-    ssh -n root@${HOST} "
-        helm install ingress-nginx ingress-nginx/ingress-nginx -n ingress-nginx  --create-namespace --values /home/vagrant/ingress.values.yaml
-    "
-fi

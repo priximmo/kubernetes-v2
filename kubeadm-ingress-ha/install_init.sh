@@ -14,7 +14,7 @@ install_tooling(){
   echo "source <(kubectl completion bash)" >> ~/.bashrc
 }
 
-install_ingress(){
+install_nginx_ingress(){
 git clone https://github.com/nginx/kubernetes-ingress.git --branch v4.0.1
 cd kubernetes-ingress
 kubectl apply -f deployments/common/ns-and-sa.yaml
@@ -34,6 +34,29 @@ kubectl -n nginx-ingress patch daemonset nginx-ingress \
       }
     }
   }'
+}
+
+install_ingress_nginx(){
+curl -s https://raw.githubusercontent.com/kubernetes/helm/master/scripts/get-helm-3 > get_helm.sh
+chmod 700 get_helm.sh
+./get_helm.sh
+
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo update
+
+echo 'controller:
+  admissionWebhooks:
+    enabled: true
+  daemonset:
+    useHostPort: true
+  hostNetwork: true
+  kind: DaemonSet
+rbac:
+  create: "true"
+' > /home/vagrant/ingress.values.yaml
+
+helm install controller --timeout 600s -n ingress-nginx ingress-nginx/ingress-nginx  --create-namespace --values /home/vagrant/ingress.values.yaml &
+
 }
 
 IP=$(hostname -I | cut -d " " -f2)
@@ -63,4 +86,8 @@ sleep 20s
 
 install_tooling
 
-#install_ingress
+if [[ "$1" == "nginx" ]]; then
+  install_nginx_ingress
+elif [[ "$1" == "community" ]]
+  install_ingress_nginx
+end
