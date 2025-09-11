@@ -1,0 +1,17 @@
+# Generate key and cert
+
+openssl req -x509 -nodes -newkey rsa:2048 -keyout tls.key -out tls.crt -days 365 -config san.cnf
+
+# apply deployment & service
+
+# apply ingress
+
+# test before reconfigure
+
+curl https://xavki.kub
+
+# reconfigure haproxy
+
+# retest
+
+curl --cacert tls.crt https://xavki.kub
