@@ -18,7 +18,7 @@ Vagrant.configure(2) do |config|
   ingress = STDIN.gets.chomp
 
   if ingress == "y"
-    print "Which url for your wordpress (community/nginx) ?"
+    print "Which nginx ingress do you want (community/nginx) ?"
     ingress_type = STDIN.gets.chomp
   end
 
