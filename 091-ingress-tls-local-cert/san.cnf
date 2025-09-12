@@ -11,7 +11,7 @@ C = FR
 ST = France
 L = Paris
 O = Demo
-CN = xavki.kub
+CN = hello.localtest.me
 
 
 [req_ext]
@@ -26,6 +26,5 @@ extendedKeyUsage = serverAuth
 
 
 [alt_names]
-DNS.1 = xavki.kub
+DNS.1 = hello.localtest.me
 DNS.2 = hello.svc.cluster.local
-

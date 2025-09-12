@@ -1,0 +1,31 @@
+# Generate key and cert
+
+openssl req -x509 -nodes -newkey rsa:2048 -keyout tls.key -out tls.crt -days 365 -config san.cnf
+
+kubectl -n demo-tls create secret tls hello-tls --cert=tls.crt --key=tls.key
+
+# apply deployment & service
+
+# apply ingress
+
+# test before reconfigure
+
+curl https://xavki.kub
+
+# reconfigure haproxy
+
+# retest
+
+curl --cacert tls.crt https://xavki.kub
+
+openssl s_client -connect xavki.kub:443 -servername xavki.kub </dev/null 2>/dev/null | openssl x509 -noout -issuer -subject -dates -ext subjectAltName
+
+# install x509
+
+# local path provisionner
+kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.31/deploy/local-path-storage.yaml
+
+# install prom
+
+# check
+(x509_cert_not_after - time()) / 86400
