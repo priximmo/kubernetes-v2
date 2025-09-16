@@ -43,12 +43,12 @@ Vagrant.configure(2) do |config|
 	# set servers list and their parameters
 	NODES = [
   	{ :hostname => "kubm1", :ip => "192.168.27.10", :cpus => 4, :mem => 2048, :type => "kube_init" },
-  	{ :hostname => "kubm2", :ip => "192.168.27.11", :cpus => 4, :mem => 2048, :type => "kube_master" },
-  	{ :hostname => "kubm3", :ip => "192.168.27.12", :cpus => 4, :mem => 2048, :type => "kube_master" },
+  	#{ :hostname => "kubm2", :ip => "192.168.27.11", :cpus => 4, :mem => 2048, :type => "kube_master" },
+  	#{ :hostname => "kubm3", :ip => "192.168.27.12", :cpus => 4, :mem => 2048, :type => "kube_master" },
   	{ :hostname => "kubw1", :ip => "192.168.27.13", :cpus => 2, :mem => 2048, :type => "kube_worker" },
-  	{ :hostname => "kubw2", :ip => "192.168.27.14", :cpus => 2, :mem => 2048, :type => "kube_worker" },
+  	#{ :hostname => "kubw2", :ip => "192.168.27.14", :cpus => 2, :mem => 2048, :type => "kube_worker" },
     { :hostname => "haing1", :ip => "192.168.27.15", :cpus => 1, :mem => 512, :type => "haproxy_ing" },
-    { :hostname => "haing2", :ip => "192.168.27.16", :cpus => 1, :mem => 512, :type => "haproxy_ing" }
+    #{ :hostname => "haing2", :ip => "192.168.27.16", :cpus => 1, :mem => 512, :type => "haproxy_ing" }
   ]
 
 	# define /etc/hosts for all servers

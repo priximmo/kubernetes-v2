@@ -88,6 +88,6 @@ install_tooling
 
 if [[ "$1" == "nginx" ]]; then
   install_nginx_ingress
-elif [[ "$1" == "community" ]]
+elif [[ "$1" == "community" ]]; then
   install_ingress_nginx
-end
+fi
