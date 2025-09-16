@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: x509-exporter
+  namespace: demo-tls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: x509-exporter
+rules:
+- apiGroups: [""]
+  resources: ["secrets", "namespaces"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: x509-exporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: x509-exporter
+subjects:
+- kind: ServiceAccount
+  name: x509-exporter
+  namespace: demo-tls
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: x509-exporter
+  namespace: demo-tls
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: x509-exporter
+  template:
+    metadata:
+      labels:
+        app: x509-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9793"
+    spec:
+      serviceAccountName: x509-exporter
+      containers:
+      - name: exporter
+        image: enix/x509-certificate-exporter:3.19.1-alpine
+        args:
+          - "--watch-kube-secrets"
+          - "--include-namespace=demo-tls"
+          - "--secret-type=kubernetes.io/tls:tls.crt"
+          - "--expose-relative-metrics"
+          # Optionnel : inclure tous les namespaces
+          # - "--k8s-namespace-include=.*"
+        ports:
+        - name: metrics
+          containerPort: 9793
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: x509-exporter
+  namespace: demo-tls
+  labels:
+    app: x509-exporter
+spec:
+  selector:
+    app: x509-exporter
+  ports:
+  - name: http
+    port: 9793
+    targetPort: metrics
+

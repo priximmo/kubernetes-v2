@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: echo-ingress
+  namespace: demo-tls
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - xavki.kub
+    secretName: hello-tls
+  rules:
+  - host: xavki.kub
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: http-echo
+            port:
+              number: 80
+
