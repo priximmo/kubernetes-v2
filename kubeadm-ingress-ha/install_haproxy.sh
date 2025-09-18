@@ -40,7 +40,7 @@ listen stats
   stats auth xavki:password
 
 listen kubernetes-apiserver-https
-  bind *:6666
+  bind *:6443
   mode tcp
   option log-health-checks
   timeout client 10m

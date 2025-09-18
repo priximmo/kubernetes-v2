@@ -39,13 +39,26 @@ listen stats
   stats refresh 2s
   stats auth xavki:password
 
+listen kubernetes-apiserver-https
+  bind *:6443
+  mode tcp
+  option log-health-checks
+  timeout client 10m
+  timeout server 10m
+  balance roundrobin'> /etc/haproxy/haproxy.cfg
+
+awk '$2 ~ "kubm" && $1 ~ "^192" {print "  server "$2" "$2":6443 check"}' /etc/hosts >> /etc/haproxy/haproxy.cfg
+
+echo >> /etc/haproxy/haproxy.cfg
+
+echo '
 listen ingress_http_port
   bind *:80
   mode tcp
   option log-health-checks
   timeout client 10m
   timeout server 10m
-  balance roundrobin'> /etc/haproxy/haproxy.cfg
+  balance roundrobin'>> /etc/haproxy/haproxy.cfg
 
 awk '$2 ~ "kubw" && $1 ~ "^192" {print "  server "$2" "$2":80 check"}' /etc/hosts >> /etc/haproxy/haproxy.cfg
 
