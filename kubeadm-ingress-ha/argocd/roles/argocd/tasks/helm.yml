@@ -1,0 +1,14 @@
+# ArgoCD repository and installation via Helm
+- name: Add Helm repository for ArgoCD
+  kubernetes.core.helm_repository:
+    name: argo
+    repo_url: https://argoproj.github.io/argo-helm
+
+- name: Install/Upgrade ArgoCD via Helm
+  kubernetes.core.helm:
+    name: argocd
+    chart_ref: argo/argo-cd
+    release_namespace: argocd
+    create_namespace: true
+    update_repo_cache: true
+    state: present

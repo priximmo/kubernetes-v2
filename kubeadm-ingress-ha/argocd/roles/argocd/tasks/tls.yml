@@ -1,0 +1,37 @@
+# TLS certificate generation and injection
+- name: Generate TLS private key for ArgoCD
+  command: openssl genrsa -out argocd-tls.key 2048
+  args:
+    creates: argocd-tls.key
+
+- name: Generate TLS certificate for ArgoCD
+  command: >
+    openssl req -x509 -nodes -new -key argocd-tls.key -out argocd-tls.crt -days 365 \
+    -subj "/CN=argocd.kub" \
+    -addext "subjectAltName=DNS:argocd.kub"
+  args:
+    creates: argocd-tls.crt
+
+- name: Load generated TLS certificate (remote)
+  slurp:
+    src: argocd-tls.crt
+  register: crt_content
+
+- name: Load generated TLS private key (remote)
+  slurp:
+    src: argocd-tls.key
+  register: key_content
+
+- name: Create TLS secret for ArgoCD
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: argocd-server-tls
+        namespace: argocd
+      type: kubernetes.io/tls
+      data:
+        tls.crt: "{{ crt_content.content }}"
+        tls.key: "{{ key_content.content }}"

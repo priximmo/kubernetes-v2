@@ -1,0 +1,8 @@
+---
+- name: Deploy ArgoCD on Kubernetes
+  hosts: kubm1
+  gather_facts: false
+  collections:
+    - kubernetes.core
+  roles:
+    - argocd

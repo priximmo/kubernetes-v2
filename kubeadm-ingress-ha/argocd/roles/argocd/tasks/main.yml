@@ -1,0 +1,6 @@
+# Main tasks for the argocd role
+- import_tasks: prereqs.yml
+- import_tasks: tls.yml
+- import_tasks: helm.yml
+- import_tasks: ingress.yml
+- import_tasks: admin_password.yml
