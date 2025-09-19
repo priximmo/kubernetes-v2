@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-ingress
+  namespace: demo
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-http"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: hello.kub
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: hello-svc
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - hello.kub
+    secretName: hello-tls
+
