@@ -1,4 +1,36 @@
 
+## definitions
+
+### verview of cert-manager CRDs
+
+Issuer / ClusterIssuer: Describe the method of certificate issuance (ACME, CA, Vault, etc.). Issuer is namespace-scoped, ClusterIssuer is cluster-wide.
+
+Certificate: Describes the desired certificate (domains, duration, target Secret).
+
+Order: Represents an ACME order (intermediate object created automatically).
+
+Challenge: Represents the validation challenges (HTTP01, DNS01) that must be solved.
+
+###  Workflow of ACME (HTTP01)
+
+1. An Ingress with a TLS block and cert-manager annotation is applied.
+
+2. cert-manager detects this and creates a Certificate object.
+
+3. The Certificate controller creates an Order.
+
+4. The Order generates one or more Challenges.
+
+5. cert-manager provisions the required resources (temporary Ingress paths under /.well-known/acme-challenge/).
+
+6. Let’s Encrypt queries the challenge endpoint (HTTP01).
+
+7. If successful, the Order is marked as complete.
+
+8. cert-manager retrieves the signed certificate and stores it in the Secret (hello-tls).
+
+9. ingress-nginx reads the Secret and serves HTTPS.
+
 ## install cert manager
 
 kubectl create namespace cert-manager
