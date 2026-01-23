@@ -1,0 +1,101 @@
+
+https://www.ssllabs.com/
+
+# generate hdparam
+
+openssl dhparam -out dhparam.pem 4096
+kubectl -n ingress-nginx create secret generic dhparam --from-file=dhparam.pem
+
+# chart
+
+controller:
+  admissionWebhooks:
+    enabled: true
+  daemonset:
+    useHostPort: true
+  hostNetwork: true
+  kind: DaemonSet
+  config:
+    ssl-protocols: "TLSv1.3 TLSv1.2"
+    ssl-prefer-server-ciphers: "true"
+    ssl-ciphers: >-
+      ECDHE-ECDSA-AES128-GCM-SHA256:
+      ECDHE-RSA-AES128-GCM-SHA256:
+      ECDHE-ECDSA-AES256-GCM-SHA384:
+      ECDHE-RSA-AES256-GCM-SHA384:
+      ECDHE-ECDSA-CHACHA20-POLY1305:
+      ECDHE-RSA-CHACHA20-POLY1305
+    ssl-ecdh-curve: "X25519:secp384r1"
+
+    enable-ocsp: "true"
+
+    hsts: "true"
+    hsts-include-subdomains: "true"
+    hsts-preload: "true"
+    hsts-max-age: "63072000"   # 2 ans
+
+    ssl-redirect: "true"
+    ssl-dh-param: "ingress-nginx/dhparam"
+
+
+# check
+
+curl -sI https://hello-world.xavki.fr | egrep -i 'strict-transport-security|server|date'
+curl -sI http://hello-world.xavki.fr -o /dev/null -w "code=%{http_code} redirect=%{redirect_url}\n" code=308 redirect=https://hello-world.xavki.fr/
+openssl s_client -connect hello-world.xavki.fr:443 -tls1_1
+
+
+
+
+
+
+
+
+debian@test:~$ cat values.yml 
+controller:
+  admissionWebhooks:
+    enabled: true
+  daemonset:
+    useHostPort: true
+  hostNetwork: true
+  kind: DaemonSet
+  config:
+    ssl-protocols: "TLSv1.3 TLSv1.2"
+    ssl-prefer-server-ciphers: "true"
+    ssl-trusted-ca-secret: "demo/hello-ca"
+    ssl-ciphers: >-
+      ECDHE-ECDSA-AES128-GCM-SHA256:
+      ECDHE-RSA-AES128-GCM-SHA256:
+      ECDHE-ECDSA-AES256-GCM-SHA384:
+      ECDHE-RSA-AES256-GCM-SHA384:
+      ECDHE-ECDSA-CHACHA20-POLY1305:
+      ECDHE-RSA-CHACHA20-POLY1305
+    ssl-ecdh-curve: "X25519:secp384r1"
+    enable-ocsp: "true"
+    hsts: "true"
+    hsts-include-subdomains: "true"
+    hsts-preload: "true"
+    hsts-max-age: "63072000"   # 2 ans
+    ssl-redirect: "true"
+    ssl-dh-param: "ingress-nginx/dhparam"
+rbac:
+  create: "true"
+
+
+
+
+
+
+kubectl -n demo get secret hello-tls -o jsonpath='{.data.tls\.crt}' | base64 -d > fullchain.pem
+
+# Le premier bloc = ton cert leaf
+# Le(s) suivant(s) = la chaîne (intermédiaire / racine)
+
+# Pour créer un fichier ca.crt sans le leaf :
+awk 'BEGIN{c=0} 
+     /BEGIN CERT/{c++} 
+     c>1 {print}' fullchain.pem > ca.crt
+
+
+kubectl -n demo create secret generic hello-ca --from-file=ca.crt=ca.crt
+
