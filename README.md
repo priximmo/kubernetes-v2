@@ -1,4 +1,5 @@
 # Kubernetes v2 Complete Tutorial Playlist by Xavki
+## look how many about k8s v2
 
 > **📚 Complete Kubernetes Learning Path** - 54 comprehensive tutorials from beginner to advanced covering all aspects of Kubernetes orchestration.
 
